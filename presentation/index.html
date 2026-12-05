@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invisible by Design · 3D Metaverse Exhibition | UNESCO &amp; ENS-PSL 2026</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Space Grotesk, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- QRious for crisp client-side dynamic QR Code generation -->
+  <!-- QRious removed: no QR code anywhere in the exhibition -->
+
+  <style>
+    :root {
+      --bg-obsidian: #07090e;
+      --cyan-neon: #00e5ff;
+      --magenta-neon: #ff2e93;
+      --violet-neon: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      font-family: 'Inter', sans-serif;
+      color: #f8fafc;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      cursor: grab;
+    }
+    #game-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Sleek low-profile frosted glass HUD */
+    .hud-glass {
+      background: rgba(8, 12, 22, 0.74);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .hud-scroll {
+      user-select: text;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 229, 255, 0.35) rgba(15, 23, 42, 0.25);
+    }
+    .hud-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .hud-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 229, 255, 0.35);
+      border-radius: 999px;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+      50% { box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+    }
+    .kill-pulse {
+      animation: pulseRing 1.8s infinite;
+    }
+
+    /* Custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.14);
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #00e5ff;
+      cursor: pointer;
+      box-shadow: 0 0 10px #00e5ff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Metaverse WebGL Viewport (Strictly Silent / No Audio) -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Subtle edge vignette -->
+  <div class="pointer-events-none fixed inset-0 z-[2]" style="background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(7, 9, 14, 0.66) 100%);"></div>
+
+  <!-- TOP GAME / EXHIBITION HUD BAR -->
+  <header class="fixed top-3.5 left-3.5 right-3.5 md:top-5 md:left-6 md:right-6 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Left Title & Controls Telemetry (No Presenter Name/Email) -->
+    <div class="hud-glass rounded-2xl px-3.5 py-2 flex items-center gap-3 pointer-events-auto">
+      <div id="mode-indicator-dot" class="w-2.5 h-2.5 rounded-full bg-[#00e5ff] shadow-[0_0_10px_#00e5ff]"></div>
+      <div>
+        <div class="font-mono-code text-[11px] tracking-widest uppercase text-[#00e5ff]">
+          INVISIBLE BY DESIGN · UNESCO &amp; ENS-PSL · PANEL A1 · 10 DEC 2026
+        </div>
+        <div class="text-[11px] text-slate-400 hidden sm:block">
+          <span class="text-slate-200 font-medium">WASD / Arrows</span> Walk · <span class="text-slate-200 font-medium">Drag</span> Orbit · <span class="text-slate-200 font-medium">Click Screen / Z</span> Zoom · <span class="text-slate-200 font-medium">A</span> Anosmia Radar
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Action Controls -->
+    <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+      <!-- Navigation Mode Toggle -->
+      <button id="btn-mode-toggle" onclick="toggleControlMode()" class="hud-glass hover:border-[#00e5ff]/60 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:text-white flex items-center gap-1.5 transition cursor-pointer">
+        <span id="mode-badge-text" class="font-mono-code text-[#00e5ff]">GUIDED TOUR</span>
+      </button>
+
+      <!-- Feature 2: Anosmia Accessibility View Toggle -->
+      <button id="btn-anosmia-toggle" onclick="toggleAnosmiaView()" title="Toggle Scent-to-Sight Anosmia Radar (A)" class="hud-glass hover:border-amber-400/70 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:text-white flex items-center gap-1.5 transition cursor-pointer">
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        <span id="anosmia-badge-text" class="font-mono-code">Anosmia View: OFF</span>
+      </button>
+
+      <!-- Inspect Diagram Fullscreen -->
+      <button onclick="openDiagramLightbox(currentStation)" title="Inspect Holographic Diagram Fullscreen (Z)" class="hud-glass hover:border-[#00e5ff]/60 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:text-white flex items-center gap-1.5 transition cursor-pointer">
+        <svg class="w-4 h-4 text-[#ff2e93]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zm0-11v6m-3-3h6" />
+        </svg>
+        <span class="hidden xl:inline">Diagram (Z)</span>
+      </button>
+
+      <!-- Harvard References Slide-Over Drawer -->
+      <button onclick="toggleReferencesDrawer(true)" class="hud-glass hover:border-[#00e5ff]/60 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:text-white flex items-center gap-1.5 transition cursor-pointer">
+        <svg class="w-4 h-4 text-[#00e5ff]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span>References (Harvard)</span>
+      </button>
+
+      <!-- Hide/Show HUD -->
+      <button onclick="toggleHudVisibility()" title="Toggle HUD (H)" class="hud-glass hover:border-[#00e5ff]/60 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:text-white transition cursor-pointer">
+        <span id="hud-vis-label">Hide HUD (H)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- FEATURE 1: SUBLIMINAL NUDGE LIVE AUDIT LOG BANNER (STATIONS 06 & 07) -->
+  <div id="nudge-audit-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-20 hidden w-[calc(100vw-2rem)] max-w-2xl pointer-events-auto">
+    <div class="rounded-2xl px-4 py-3 bg-amber-950/90 backdrop-blur-xl border border-amber-400/70 shadow-[0_12px_40px_rgba(245,158,11,0.35)] animate-card">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-2.5">
+          <span class="mt-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+          <div>
+            <div class="font-mono-code text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              LIVE AUDIT LOG: Subliminal Algorithmic Nudge Detected
+            </div>
+            <p id="nudge-audit-msg" class="text-xs text-amber-100/95 mt-0.5 leading-relaxed">
+              Undisclosed olfactory steering without prior consent (EU AI Act Art. 5(1)(a) risk).
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="toggleNudgeTelemetry()" class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/40 font-mono-code text-[10px] font-bold text-amber-200 transition cursor-pointer">
+            Inspect Telemetry
+          </button>
+          <button onclick="dismissNudgeBanner()" class="p-1 rounded-lg hover:bg-white/10 text-amber-200 transition cursor-pointer" title="Dismiss">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <!-- Collapsible Telemetry Drawer -->
+      <div id="nudge-telemetry-details" class="hidden mt-2.5 pt-2.5 border-t border-amber-400/30 font-mono-code text-[11px] text-amber-200/90 grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="bg-black/40 rounded-lg p-2">
+          <span class="text-amber-400 block text-[10px]">TRAJECTORY DRIFT</span>
+          <span id="telemetry-drift">+14.2° toward Commercial Beacon</span>
+        </div>
+        <div class="bg-black/40 rounded-lg p-2">
+          <span class="text-amber-400 block text-[10px]">DISCLOSURE STATUS</span>
+          <span>UNDISCLOSED · 0.0s NOTICE</span>
+        </div>
+        <div class="bg-black/40 rounded-lg p-2">
+          <span class="text-amber-400 block text-[10px]">LEGAL VULNERABILITY</span>
+          <span>AI Act Art. 5(1)(a) / GDPR Art. 22</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURE 2: ANOSMIA 5-AXIS CHEMICAL RADAR HUD WIDGET (TOP RIGHT WHEN ACTIVE) -->
+  <div id="anosmia-radar-panel" class="fixed top-20 right-4 md:right-6 z-20 hidden w-[265px] pointer-events-auto">
+    <div class="hud-glass rounded-2xl p-3.5 border border-amber-400/50 animate-card">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-amber-300">
+          ANOSMIA SCENT-TO-SIGHT RADAR
+        </span>
+        <span class="font-mono-code text-[10px] text-slate-400">ISO-VISUAL</span>
+      </div>
+      <div class="flex items-center justify-center bg-[#05070c]/80 rounded-xl p-1.5 border border-white/10">
+        <canvas id="anosmia-radar-canvas" width="220" height="175"></canvas>
+      </div>
+      <div id="anosmia-compound-label" class="mt-2 font-mono-code text-[10px] text-slate-300 text-center">
+        Active Profile: Floral 85% · Sweet 60%
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURE 3: MULTI-PARTY OLFACTORY CO-PRESENCE & CONSENT CARD (AVATAR ALICE PROXIMITY) -->
+  <div id="copresence-consent-card" class="fixed right-4 bottom-20 md:right-6 md:bottom-20 z-20 hidden w-[calc(100vw-2rem)] sm:w-[370px] pointer-events-auto">
+    <div class="hud-glass rounded-3xl p-4 border border-[#ff2e93]/60 shadow-[0_16px_45px_rgba(255,46,147,0.28)] animate-card">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#ff2e93]">
+          CO-PRESENCE BOUNDARY (&lt; 1.5m RADIUS)
+        </span>
+        <span id="alice-status-badge" class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-400/40">
+          AWAITING CONSENT
+        </span>
+      </div>
+      <h3 class="text-sm font-bold text-white">
+        Multi-Party Olfactory Co-Presence &amp; Consent Guardrail
+      </h3>
+      <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
+        <strong class="text-cyan-300">Avatar Alice</strong> · Olfactory Profile: <span class="text-white font-medium">Bloom</span> [Jasmine, Bergamot, Green Tea], 1.5m radius.
+      </p>
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        <button onclick="handleAliceConsent('accept')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 font-mono-code text-[10px] font-bold text-emerald-200 transition cursor-pointer">
+          ✓ Accept Verified Scent
+        </button>
+        <button onclick="handleAliceConsent('spoof')" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 font-mono-code text-[10px] font-bold text-amber-200 transition cursor-pointer">
+          ⚠ Flag Spoofed Identity
+        </button>
+      </div>
+      <button onclick="triggerOneGestureStop()" class="mt-2 w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-mono-code text-[11px] font-bold tracking-wide transition cursor-pointer kill-pulse">
+        ⏹ ONE-GESTURE STOP (Revoke &amp; Purge)
+      </button>
+    </div>
+  </div>
+
+  <!-- COMPACT LEFT/BOTTOM-LEFT STATION HUD (Leaves ~75% of 3D World & Hologram Clear) -->
+  <aside id="station-hud-container" class="fixed left-4 bottom-20 md:left-6 md:bottom-20 z-10 w-[calc(100vw-2rem)] sm:w-[425px] max-h-[62vh] flex flex-col pointer-events-none transition-opacity duration-300">
+    <div id="station-hud-card" class="hud-glass rounded-3xl p-5 hud-scroll overflow-y-auto pointer-events-auto">
+      <!-- Dynamically populated per station -->
+    </div>
+  </aside>
+
+  <!-- BOTTOM WAYPOINT & NAVIGATION BAR -->
+  <footer class="fixed bottom-3.5 left-3.5 right-3.5 md:bottom-5 md:left-6 md:right-6 z-20 flex items-center justify-between gap-3 pointer-events-none">
+    <!-- Prev / Next Station Buttons -->
+    <div class="hud-glass rounded-2xl p-1.5 flex items-center gap-1.5 pointer-events-auto">
+      <button id="btn-prev" onclick="prevStation()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none flex items-center gap-1 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        <span>Prev</span>
+      </button>
+      <div id="station-counter" class="px-2 font-mono-code text-xs text-slate-300">
+        <span class="text-[#00e5ff] font-bold">01</span>/11
+      </div>
+      <button id="btn-next" onclick="nextStation()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#00e5ff]/20 hover:bg-[#00e5ff]/30 text-[#00e5ff] border border-[#00e5ff]/40 flex items-center gap-1 transition cursor-pointer">
+        <span id="btn-next-label">Walk Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- 11 Pedestal Waypoints -->
+    <div id="waypoint-strip" class="hud-glass rounded-2xl px-2.5 py-1.5 hidden lg:flex items-center gap-1 pointer-events-auto overflow-x-auto max-w-[62vw]">
+      <!-- Waypoints generated via JS -->
+    </div>
+
+    <!-- Scent Control API Status / Quick Stop -->
+    <button onclick="toggleOneGestureStop()" title="Toggle Scent Control API Kill Switch" class="hud-glass hover:border-rose-400/50 rounded-2xl px-3.5 py-2 hidden sm:flex items-center gap-2 pointer-events-auto transition cursor-pointer">
+      <span id="global-api-dot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+      <span id="global-api-label" class="font-mono-code text-[11px] text-slate-300">API ENVELOPE: ACTIVE</span>
+    </button>
+  </footer>
+
+  <!-- FULLSCREEN HOLOGRAPHIC DIAGRAM LIGHTBOX MODAL (Press Z or Click 3D Billboard) -->
+  <div id="diagram-lightbox" onclick="if(event.target===this) closeDiagramLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 md:p-8 bg-black/85 backdrop-blur-md">
+    <div class="hud-glass rounded-3xl w-full max-w-5xl overflow-hidden border border-[#00e5ff]/40 flex flex-col">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <span id="lightbox-tag" class="font-mono-code text-xs uppercase tracking-widest text-[#00e5ff]">STATION DIAGRAM</span>
+          <h3 id="lightbox-title" class="text-lg md:text-xl font-bold text-white">Holographic Exhibition Figure</h3>
+        </div>
+        <button onclick="closeDiagramLightbox()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 md:p-6 bg-[#05070c] flex items-center justify-center">
+        <img id="lightbox-img" src="" alt="Station Diagram" class="w-full max-h-[72vh] object-contain rounded-xl border border-white/10" />
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER HARVARD REFERENCES DRAWER [1-14] -->
+  <div id="references-drawer" onclick="if(event.target===this) toggleReferencesDrawer(false)" class="fixed inset-0 z-50 hidden justify-end bg-black/70 backdrop-blur-sm">
+    <div class="hud-glass w-full max-w-xl h-full flex flex-col border-l border-[#00e5ff]/35 shadow-2xl">
+      <div class="px-6 py-5 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <span class="font-mono-code text-xs uppercase tracking-widest text-[#00e5ff]">Academic Bibliography · Harvard Style</span>
+          <h2 class="text-xl font-bold text-white mt-0.5">Complete References [1–14]</h2>
+        </div>
+        <button onclick="toggleReferencesDrawer(false)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="references-list" class="p-6 overflow-y-auto hud-scroll space-y-3 text-xs md:text-sm text-slate-300 leading-relaxed flex-grow">
+        <!-- Populated from HARVARD_REFERENCES -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE ACADEMIC REFERENCES (HARVARD FORMAT [1–14])
+    // =========================================================================
+    const HARVARD_REFERENCES = [
+      { id: 1, text: `Council of the European Union (2022) <em>The Metaverse in the context of the fight against terrorism</em>. ST 9292/22.` },
+      { id: 2, text: `Maggioni, E., Cobden, R. and Obrist, M. (2019) ‘OWidgets: a toolkit to enable smell-based experience design’, <em>International Journal of Human-Computer Studies</em>, 130, pp. 248–260.` },
+      { id: 3, text: `Kaye, J.J. (2004) ‘Making scents: aromatic output for HCI’, <em>interactions</em>, 11(1), pp. 48–61.` },
+      { id: 4, text: `Velasco, C. and Obrist, M. (2021) ‘Multisensory experiences: a primer’, <em>Frontiers in Computer Science</em>, 3, 614524.` },
+      { id: 5, text: `Regulation (EU) 2024/1689 (Artificial Intelligence Act), arts 3, 5, 50.` },
+      { id: 6, text: `European Commission (2026) <em>Digital Omnibus on AI</em>, amending Regulation (EU) 2024/1689.` },
+      { id: 7, text: `Regulation (EU) 2016/679 (General Data Protection Regulation), arts 4(14), 9.` },
+      { id: 8, text: `UNESCO (2021) <em>Recommendation on the Ethics of Artificial Intelligence</em>. Paris: UNESCO.` },
+      { id: 9, text: `UNESCO (2025) <em>Recommendation on the Ethics of Neurotechnology</em>, adopted 12 November 2025. Paris: UNESCO.` },
+      { id: 10, text: `Magee, P., Ienca, M. and Farahany, N. (2024) ‘Beyond neural data: cognitive biometrics and mental privacy’, <em>Neuron</em>, 112(18), pp. 3017–3028.` },
+      { id: 11, text: `Ienca, M. and Andorno, R. (2017) ‘Towards new human rights in the age of neuroscience and neurotechnology’, <em>Life Sciences, Society and Policy</em>, 13, 5.` },
+      { id: 12, text: `European Parliament (2024) <em>Resolution of 17 January 2024 on virtual worlds</em>, 2023/2062(INI).` },
+      { id: 13, text: `Zallio, M. and Clarkson, P.J. (2023) ‘The ethics of the metaverse and digital, virtual and immersive environments: Metavethics’, in <em>The Future of Metaverse in the Virtual Era and Physical World</em>. Cham: Springer, pp. 109–130.` },
+      { id: 14, text: `Panagiotakopoulos, D. (forthcoming) <em>Ethical Governance of AI-Mediated Digital Olfaction in the Metaverse</em>. Doctoral dissertation, University of West Attica (survey <em>n</em> = 98; MetaScent Toolkit figures).` }
+    ];
+
+    // =========================================================================
+    // 2. 11 EXHIBITION STATIONS DATA (GENTLE S-CURVE IN 3D SPACE)
+    // =========================================================================
+    const STATIONS = [
+      {
+        id: 0,
+        short: "01 · Title",
+        tag: "SLIDE 01 · UNESCO & ENS-PSL · PANEL A1 · 10 DEC 2026",
+        title: "Invisible by Design",
+        subtitle: "Ethical Governance of AI-Mediated Digital Olfaction and the Limits of Consent in Immersive Environments",
+        pos: [0, 0, 0],
+        screenOffset: [2.7, 2.35, -3.3],
+        screenRotY: -0.25,
+        accent: 0x00e5ff,
+        scentProfile: { Floral: 85, Woody: 45, Spicy: 20, Sweet: 65, Fresh: 70, label: "Rose_Bio_01 · Floral/Fresh" },
+        bullets: [
+          "<strong>Exhibition Framing:</strong> Ethical governance of AI-mediated digital olfaction and the limits of consent in immersive environments [14].",
+          "<strong>Core Inquiry:</strong> When AI mediates spatial scent emission in virtual worlds, chemical perception bypasses visual notice and traditional click-wrap consent [14].",
+          "<strong>Controls:</strong> Click <em>Walk Next</em> or use <em>WASD / Arrows</em> to move through Slides 01–11. Press <em>A</em> for Anosmia View."
+        ]
+      },
+      {
+        id: 1,
+        short: "02 · Multisensory AI",
+        tag: "SLIDE 02 · MULTISENSORY & AI-BUILT WORLDS",
+        title: "The metaverse is becoming multisensory, and AI-built",
+        pos: [8.0, 0, -9.5],
+        screenOffset: [2.7, 2.35, -3.2],
+        screenRotY: -0.28,
+        accent: 0xa855f7,
+        scentProfile: { Floral: 80, Woody: 65, Spicy: 30, Sweet: 50, Fresh: 75, label: "MetaScent Console · Multi-Scent" },
+        bullets: [
+          "<strong>Five-Sense Horizon:</strong> Council of the EU (2022) expects all five senses in emerging virtual worlds, including olfaction [1].",
+          "<strong>AI-Built Spaces:</strong> Generative AI builds, populates, and personalises virtual environments dynamically [12][13].",
+          "<strong>Least Standardised Channel:</strong> Chemical senses / smell remains the least standardised channel to digitise due to molecular diffusion and hardware variation [3][14]."
+        ]
+      },
+      {
+        id: 2,
+        short: "03 · Two Sides",
+        tag: "SLIDE 03 · INPUT (RECOGNITION) VS. OUTPUT (DELIVERY)",
+        title: "Digital olfaction has two sides, and AI enters both",
+        pos: [-8.0, 0, -19.0],
+        screenOffset: [2.7, 2.35, -3.2],
+        screenRotY: -0.22,
+        accent: 0xff2e93,
+        scentProfile: { Floral: 40, Woody: 70, Spicy: 55, Sweet: 35, Fresh: 90, label: "Actuated Emitter · Ozone/Wood" },
+        bullets: [
+          "<strong>INPUT — Recognition:</strong> Electronic noses and models that detect and classify odours in ambient air [3].",
+          "<strong>OUTPUT (THIS TALK) — Delivery:</strong> Olfactory displays releasing scent into user space—governing timing, intensity, and placement; how AI designs and controls the experience [2][14].",
+          "<strong>Governance Focus:</strong> Delivery shapes involuntary sensory exposure and consent boundaries in real time [14]."
+        ]
+      },
+      {
+        id: 3,
+        short: "04 · Four Layers",
+        tag: "SLIDE 04 · METASCENT ARCHITECTURE & AI ENTRY POINTS",
+        title: "AI can enter every layer between virtual action and physical scent",
+        pos: [8.0, 0, -28.5],
+        screenOffset: [2.7, 2.35, -3.2],
+        screenRotY: -0.28,
+        accent: 0x00e5ff,
+        scentProfile: { Floral: 60, Woody: 60, Spicy: 40, Sweet: 55, Fresh: 80, label: "Stack L1–L4 · API Synchronized" },
+        bullets: [
+          "<strong>Four-Layer Stack:</strong> UI Layer, Metaverse Environment Layer (MEL), Backend Infrastructure Layer (BIL — Scent DB, Scent Control API &amp; Network), and Digital Scent Device Layer [14].",
+          "<strong>1. Generate New Scent Designs &amp; Blends:</strong> Synthesises novel odor combinations at the UI / scent design tier [14].",
+          "<strong>2. Time When &amp; Where a Scent Fires:</strong> Triggers spatial &amp; temporal emission across MEL zones and events [14].",
+          "<strong>3. Personalise Intensity Per User &amp; 4. Infer Affective State:</strong> Adjusts dosing via BIL/API and infers user affect at the device/sensing tier [14]."
+        ]
+      },
+      {
+        id: 4,
+        short: "05 · Scent Object",
+        tag: "SLIDE 05 · TIMELINE EVENT VS. SPATIAL OBJECT",
+        title: "A scent object can carry rules. A timeline event cannot.",
+        pos: [-8.0, 0, -38.0],
+        screenOffset: [2.7, 2.35, -3.2],
+        screenRotY: -0.22,
+        accent: 0xff2e93,
+        scentProfile: { Floral: 95, Woody: 25, Spicy: 15, Sweet: 80, Fresh: 50, label: "SSO Core · Rose_Bio_01 (100%)" },
+        bullets: [
+          "<strong>Timeline Event vs. Spatial Object:</strong> Moves from basic timeline events (<em>on, off, duration</em>) [2] to addressable, bounded, auditable spatial objects [14].",
+          "<strong>Chemical Identity &amp; Geometric Limits:</strong> Scent ID linked to cartridge; 3D position <code class='text-white'>(x, y, z)</code>, perception radius <code class='text-white'>(r)</code>, and spatial zone [14].",
+          "<strong>Behavioural Dynamics &amp; Authority (New):</strong> Diffusion and fade of intensity + auditable <em>trigger, reason, consent scope, and model</em> [14]."
+        ]
+      },
+      {
+        id: 5,
+        short: "06 · Four Scent Types",
+        tag: "SLIDE 06 · PLACE-BOUND TO PERSON-BOUND SHIFT",
+        title: "Across the four scent types, the zone shifts from place to person",
+        pos: [0, 0, -48.5],
+        screenOffset: [2.8, 2.45, -3.4],
+        screenRotY: -0.24,
+        accent: 0xf59e0b,
+        scentProfile: { Floral: 45, Woody: 50, Spicy: 92, Sweet: 75, Fresh: 30, label: "Navigation Cue · Roasted Coffee/Spice" },
+        bullets: [
+          "<strong>1. Point of Interest (Place-Bound):</strong> Personalised or paid scent placement, often undisclosed to the user [14].",
+          "<strong>2. Navigation Cues:</strong> Model picks the destination—guidance becomes algorithmic steering [2][14].",
+          "<strong>3. Social Olfaction:</strong> Multi-party consent across co-present avatars and risk of faked scent identity [14].",
+          "<strong>4. Affective Zones (Person-Bound):</strong> Closed emotion loop—<em>sense, release, sense</em>—binding chemical output to inferred affect [14]."
+        ]
+      },
+      {
+        id: 6,
+        short: "07 · Legal Gaps",
+        tag: "SLIDE 07 · REGULATORY COVERAGE & GAPS",
+        title: "Today's law reaches only part of the risk",
+        pos: [8.0, 0, -58.5],
+        screenOffset: [2.7, 2.35, -3.2],
+        screenRotY: -0.28,
+        accent: 0xf43f5e,
+        scentProfile: { Floral: 20, Woody: 85, Spicy: 90, Sweet: 15, Fresh: 25, label: "Affective Zone · Regulatory Gap Audit" },
+        bullets: [
+          "<strong>Point of Interest → GDPR (Profiling) [7][12]:</strong> Gap — paid, undisclosed scent has no specific rule.",
+          "<strong>Navigation Cues → AI Act 5(1)(a), 5(1)(b) [5]:</strong> Gap — no rule on who sets the destination.",
+          "<strong>Social Olfaction → GDPR (Others' Data) [7]:</strong> Gap — no rule on faked scent identities.",
+          "<strong>Affective Zones → AI Act 3(39), 50(3), 5(1)(a); UNESCO 2021 &amp; 2025 [5][6][8][9]:</strong> Gap — 5(1)(f) bans only work and education; high-risk rules from Dec 2027; outside work and education, AI Act asks for disclosure, not consent; scent as a “subliminal technique” is our argument, not settled law."
+        ]
+      },
+      {
+        id: 7,
+        short: "08 · Ethical Principles",
+        tag: "SLIDE 08 · VELASCO & OBRIST (2021) + UNESCO 2021 & 2025",
+        title: "Ethical principles already point to the design answer",
+        pos: [-8.0, 0, -68.0],
+        screenOffset: [2.7, 2.35, -3.2],
+        screenRotY: -0.22,
+        accent: 0xa855f7,
+        scentProfile: { Floral: 88, Woody: 35, Spicy: 20, Sweet: 65, Fresh: 85, label: "Avatar Alice · Bloom (Jasmine/Tea)" },
+        bullets: [
+          "<strong>Beneficence:</strong> No subliminal exploitation of users [4][14].",
+          "<strong>Justice &amp; Active Role:</strong> Adapt to children, older users, and anosmia; user stays in control [14].",
+          "<strong>Transparency:</strong> User knows who controls the scene and which scents are released [4][8][14].",
+          "<strong>Normative Grounding:</strong> Velasco and Obrist's three laws (2021) [4] and UNESCO 2021 &amp; 2025 (human oversight, mental privacy, limits on nudging with neural data) [8][9][10][11]."
+        ]
+      },
+      {
+        id: 8,
+        short: "09 · Three Layers",
+        tag: "SLIDE 09 · GUIDELINES & GUARDRAIL BELOW THE MODEL",
+        title: "Three layers of guidelines, with the guardrail below the model",
+        pos: [8.0, 0, -77.5],
+        screenOffset: [2.7, 2.35, -3.2],
+        screenRotY: -0.28,
+        accent: 0x10b981,
+        scentProfile: { Floral: 75, Woody: 40, Spicy: 20, Sweet: 55, Fresh: 90, label: "Scent Control API · Hard Envelope" },
+        bullets: [
+          "<strong>Design:</strong> <em>Bounded</em> (volume, ceiling, time limit); <em>Legible</em> (source, reason, chemical profile shown); <em>Exitable</em> (one-gesture stop, revocable consent) [14].",
+          "<strong>Ethics:</strong> Affective inference off by default; warnings for culturally sensitive scents; profile diagrams for users with anosmia [14].",
+          "<strong>Policy:</strong> Treat inferred affect as sensitive data; shared olfactory icon set from standards bodies; sensory module in UNESCO's impact assessment [7][8][9][14].",
+          "<strong>Guardrail Below the Model:</strong> Limits live in the Scent Control API, below the AI model: it adapts inside the envelope and cannot rewrite it [14]."
+        ]
+      },
+      {
+        id: 9,
+        short: "10 · Two Asks",
+        tag: "SLIDE 10 · GOVERNANCE & STANDARDISATION ASKS",
+        title: "Two asks",
+        pos: [-8.0, 0, -87.5],
+        screenOffset: [2.7, 2.35, -3.2],
+        screenRotY: -0.22,
+        accent: 0x00e5ff,
+        scentProfile: { Floral: 65, Woody: 55, Spicy: 35, Sweet: 60, Fresh: 85, label: "Policy Asks · Affect & Visual Icons" },
+        bullets: [
+          "<strong>Ask 1 — Sensitive Affective Data:</strong> Treat affective data inferred from sensory response as sensitive, whether or not it identifies a person [7][9][10].",
+          "<strong>Ask 2 — Shared Visual Language for Olfaction:</strong> Ask standards bodies for a shared visual language for olfaction, designed to include people with anosmia [14]."
+        ]
+      },
+      {
+        id: 10,
+        short: "11 · Liability & Refs",
+        tag: "SLIDE 11 · CLOSING QUESTION & HARVARD REFERENCES [1–14]",
+        title: "Who is liable when the smell is invisible?",
+        pos: [0, 0, -97.5],
+        screenOffset: [2.7, 2.35, -3.2],
+        screenRotY: -0.24,
+        accent: 0xff2e93,
+        scentProfile: { Floral: 70, Woody: 60, Spicy: 45, Sweet: 55, Fresh: 80, label: "Slide 11 · Liability & Bibliography" },
+        bullets: [
+          "<strong>Closing Question:</strong> <em>“Who is liable when the smell is invisible?”</em> [14]",
+          "<strong>Complete Harvard References [1–14]:</strong> Listed in full below and available anytime via the <em>References (Harvard)</em> drawer."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. HIGH-RES CUSTOM ISOMETRIC CANVAS ARTWORK GENERATOR (1200 x 750 px)
+    // =========================================================================
+    const stationArtworkDataUrls = [];
+    const stationTextures = [];
+    let activeTypologyQuadrant = -1; // -1 = all, 0..3 = highlighted quadrant in Station 06
+    let ssoRadiusValue = 1.0;        // Interactive slider multiplier in Station 05
+
+    function generateStationTexture(stationIdx) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 750;
+      const ctx = canvas.getContext('2d');
+
+      // Deep obsidian technical background
+      ctx.fillStyle = '#05070c';
+      ctx.fillRect(0, 0, 1200, 750);
+
+      // Architectural corner frame & header bar
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.38)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(18, 18, 1164, 714);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.fillRect(20, 20, 1160, 54);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.beginPath();
+      ctx.moveTo(20, 74);
+      ctx.lineTo(1180, 74);
+      ctx.stroke();
+
+      ctx.font = '600 16px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillText(`FIG. ${String(stationIdx + 1).padStart(2, '0')} · ${STATIONS[stationIdx].tag}`, 42, 53);
+
+      ctx.font = '500 14px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'right';
+      ctx.fillText('METASCENT SPATIAL SPECIFICATION', 1158, 53);
+      ctx.textAlign = 'left';
+
+      // Helper drawing utilities
+      function drawSilhouette(x, y, scale = 1, glowColor = null) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        if (glowColor) {
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = 18;
+        }
+        ctx.fillStyle = '#05070c';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.6;
+
+        ctx.beginPath();
+        ctx.arc(0, -68, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-18, -48);
+        ctx.quadraticCurveTo(0, -53, 18, -48);
+        ctx.lineTo(24, -4);
+        ctx.lineTo(17, -2);
+        ctx.lineTo(12, -36);
+        ctx.lineTo(10, 48);
+        ctx.lineTo(3, 48);
+        ctx.lineTo(0, 6);
+        ctx.lineTo(-3, 48);
+        ctx.lineTo(-10, 48);
+        ctx.lineTo(-12, -36);
+        ctx.lineTo(-17, -2);
+        ctx.lineTo(-24, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawIsoBox(cx, cy, w, d, h, stroke = '#ffffff', fill = 'rgba(15, 23, 42, 0.7)') {
+        const dx = w * 0.866;
+        const dy = w * 0.5;
+        const dx2 = d * 0.866;
+        const dy2 = d * 0.5;
+
+        ctx.save();
+        ctx.strokeStyle = stroke;
+        ctx.fillStyle = fill;
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - h);
+        ctx.lineTo(cx + dx, cy + dy - h);
+        ctx.lineTo(cx + dx - dx2, cy + dy + dy2 - h);
+        ctx.lineTo(cx - dx2, cy + dy2 - h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx - dx2, cy + dy2 - h);
+        ctx.lineTo(cx + dx - dx2, cy + dy + dy2 - h);
+        ctx.lineTo(cx + dx - dx2, cy + dy + dy2);
+        ctx.lineTo(cx - dx2, cy + dy2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx + dx - dx2, cy + dy + dy2 - h);
+        ctx.lineTo(cx + dx, cy + dy - h);
+        ctx.lineTo(cx + dx, cy + dy);
+        ctx.lineTo(cx + dx - dx2, cy + dy + dy2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      switch (stationIdx) {
+        case 0: {
+          // STATION 01: Isometric Particle Flow & Scent Trail (Pink floral spirals + Amber woody triangles flowing toward human observer)
+          // Left: Glowing Flower & Isometric Log Emitters
+          const flowerGrad = ctx.createRadialGradient(210, 240, 8, 210, 240, 95);
+          flowerGrad.addColorStop(0, 'rgba(255, 46, 147, 0.75)');
+          flowerGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = flowerGrad;
+          ctx.beginPath();
+          ctx.arc(210, 240, 95, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Vector Blossom Petals
+          ctx.strokeStyle = '#ff2e93';
+          ctx.lineWidth = 2.5;
+          for (let p = 0; p < 6; p++) {
+            const a = (p / 6) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.ellipse(210 + Math.cos(a) * 22, 240 + Math.sin(a) * 22, 16, 9, a, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#ff2e93';
+          ctx.font = '700 15px "JetBrains Mono", monospace';
+          ctx.fillText('FLORAL SOURCE (Rose_Bio_01)', 95, 325);
+
+          // Isometric Woody Log Emitter
+          const logGrad = ctx.createRadialGradient(215, 495, 8, 215, 495, 95);
+          logGrad.addColorStop(0, 'rgba(245, 158, 11, 0.7)');
+          logGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = logGrad;
+          ctx.beginPath();
+          ctx.arc(215, 495, 95, 0, Math.PI * 2);
+          ctx.fill();
+          drawIsoBox(215, 515, 65, 32, 28, '#f59e0b', 'rgba(245, 158, 11, 0.18)');
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillText('WOODY SOURCE (Cedar_Resin_02)', 95, 585);
+
+          // Flowing Pink Floral Spirals & Amber Woody Triangles toward Human Observer
+          for (let i = 0; i < 20; i++) {
+            const t = i / 20;
+            const px = 285 + t * 550;
+            const py = 245 + Math.sin(t * Math.PI * 2.5) * 42 + t * 90;
+            ctx.strokeStyle = '#ff2e93';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px, py, 7 + (i % 4) * 2.2, 0, Math.PI * 1.65);
+            ctx.stroke();
+
+            const ax = 285 + t * 550;
+            const ay = 490 + Math.cos(t * Math.PI * 2.5) * 38 - t * 85;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(ax, ay - 8);
+            ctx.lineTo(ax + 8, ay + 6);
+            ctx.lineTo(ax - 8, ay + 6);
+            ctx.closePath();
+            ctx.stroke();
+          }
+
+          // Human Observer on Right
+          drawSilhouette(935, 415, 2.1, '#00e5ff');
+          ctx.fillStyle = '#00e5ff';
+          ctx.font = '700 16px "JetBrains Mono", monospace';
+          ctx.fillText('HUMAN OBSERVER', 862, 575);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '500 17px "Inter", sans-serif';
+          ctx.fillText('Spatial Olfactory Dispersion & Perceptual Boundary Mapping (Panagiotakopoulos, forthcoming)', 42, 698);
+          break;
+        }
+
+        case 1: {
+          // STATION 02: MetaScent Toolkit Management Console & 3D Scene View
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(55, 105, 1090, 560);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(57, 107, 305, 556);
+          ctx.fillStyle = '#00e5ff';
+          ctx.font = '700 16px "JetBrains Mono", monospace';
+          ctx.fillText('METASCENT SCENT LIBRARY', 78, 145);
+
+          const scents = [
+            { name: 'Rose_Bio_01', cat: 'FLORAL · 85%', col: '#ff2e93' },
+            { name: 'Burnt_Wood_04', cat: 'WOODY · 62%', col: '#f59e0b' },
+            { name: 'Soil_Wet_02', cat: 'EARTHY · 45%', col: '#10b981' },
+            { name: 'Social Scenting & Avatars', cat: 'CO-PRESENCE · 1.5m', col: '#a855f7' }
+          ];
+          scents.forEach((s, i) => {
+            const y = 175 + i * 105;
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+            ctx.fillRect(74, y, 270, 84);
+            ctx.strokeStyle = s.col;
+            ctx.strokeRect(74, y, 270, 84);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '600 15px "JetBrains Mono", monospace';
+            ctx.fillText(s.name, 88, y + 34);
+            ctx.fillStyle = s.col;
+            ctx.font = '500 12px "JetBrains Mono", monospace';
+            ctx.fillText(s.cat, 88, y + 60);
+          });
+
+          ctx.fillStyle = '#070b14';
+          ctx.fillRect(362, 107, 781, 556);
+
+          ctx.strokeStyle = 'rgba(0, 229, 255, 0.14)';
+          for (let g = -4; g <= 4; g++) {
+            ctx.beginPath();
+            ctx.moveTo(755 + g * 55 - 180, 520 + g * 28 - 90);
+            ctx.lineTo(755 + g * 55 + 180, 520 + g * 28 + 90);
+            ctx.stroke();
+          }
+
+          const g1 = ctx.createRadialGradient(625, 320, 10, 625, 320, 115);
+          g1.addColorStop(0, 'rgba(255, 46, 147, 0.85)');
+          g1.addColorStop(1, 'transparent');
+          ctx.fillStyle = g1;
+          ctx.beginPath();
+          ctx.arc(625, 320, 115, 0, Math.PI * 2);
+          ctx.fill();
+
+          const g2 = ctx.createRadialGradient(895, 350, 10, 895, 350, 105);
+          g2.addColorStop(0, 'rgba(245, 158, 11, 0.85)');
+          g2.addColorStop(1, 'transparent');
+          ctx.fillStyle = g2;
+          ctx.beginPath();
+          ctx.arc(895, 350, 105, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawSilhouette(755, 465, 1.35, '#00e5ff');
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 15px "JetBrains Mono", monospace';
+          ctx.fillText('3D METAVERSE SCENE VIEW · GENERATIVE AI SPATIAL SYNTHESIS', 390, 145);
+          break;
+        }
+
+        case 2: {
+          // STATION 03: Dual Input vs Output Architectural Flow
+          ctx.strokeStyle = '#334155';
+          ctx.strokeRect(60, 130, 500, 520);
+          ctx.strokeStyle = '#ff2e93';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(640, 130, 500, 520);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '700 18px "JetBrains Mono", monospace';
+          ctx.fillText('CHANNEL A · INPUT (RECOGNITION)', 95, 180);
+
+          ctx.fillStyle = '#ff2e93';
+          ctx.fillText('CHANNEL B · OUTPUT (DELIVERY — FOCUS)', 675, 180);
+
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 4; c++) {
+              ctx.strokeStyle = '#00e5ff';
+              ctx.strokeRect(130 + c * 85, 240 + r * 75, 58, 48);
+              ctx.fillStyle = 'rgba(0, 229, 255, 0.15)';
+              ctx.fillRect(130 + c * 85, 240 + r * 75, 58, 48);
+            }
+          }
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '600 20px "Space Grotesk", sans-serif';
+          ctx.fillText('Electronic Nose Sensor Arrays', 95, 515);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '400 16px "Inter", sans-serif';
+          ctx.fillText('ML classification of volatile chemical signatures [3].', 95, 550);
+
+          drawSilhouette(760, 410, 1.35, '#ff2e93');
+          for (let w = 1; w <= 4; w++) {
+            ctx.strokeStyle = `rgba(255, 46, 147, ${1 - w * 0.18})`;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(980, 350, w * 36, Math.PI * 0.75, Math.PI * 1.25);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 20px "Space Grotesk", sans-serif';
+          ctx.fillText('Actuated Olfactory Displays', 675, 515);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '400 16px "Inter", sans-serif';
+          ctx.fillText('AI controls timing, intensity & spatial placement [2][14].', 675, 550);
+          break;
+        }
+
+        case 3: {
+          // STATION 04: MetaScent Four-Layer Architecture Stack
+          const layers = [
+            { code: 'L1', name: 'User Interface Layer (UI)', desc: 'Spatial visualisations, 3D manipulators, avatar scent controls', ai: 'AI: GENERATES BLENDS', col: '#00e5ff' },
+            { code: 'L2', name: 'Metaverse Environment Layer (MEL)', desc: '3D objects, spatial zones, proximity & action triggers', ai: 'AI: TIMES RELEASE', col: '#a855f7' },
+            { code: 'L3', name: 'Backend Integration Layer (BIL)', desc: 'Scent Database, Scent Control API, low-latency sync', ai: 'AI: PERSONALISES DOSE', col: '#f59e0b' },
+            { code: 'L4', name: 'Digital Olfactory Device Hardware', desc: 'Hardware controller, emission cartridges, physical output', ai: 'AI: INFERS AFFECT', col: '#10b981' }
+          ];
+
+          layers.forEach((l, idx) => {
+            const y = 120 + idx * 142;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.fillRect(70, y, 760, 112);
+            ctx.strokeStyle = l.col;
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(70, y, 760, 112);
+
+            ctx.fillStyle = l.col;
+            ctx.font = '700 22px "JetBrains Mono", monospace';
+            ctx.fillText(l.code, 98, y + 48);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 22px "Space Grotesk", sans-serif';
+            ctx.fillText(l.name, 155, y + 46);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '400 16px "Inter", sans-serif';
+            ctx.fillText(l.desc, 155, y + 80);
+
+            ctx.fillStyle = l.col + '22';
+            ctx.fillRect(860, y, 270, 112);
+            ctx.strokeStyle = l.col;
+            ctx.strokeRect(860, y, 270, 112);
+            ctx.fillStyle = l.col;
+            ctx.font = '700 16px "JetBrains Mono", monospace';
+            ctx.fillText(l.ai, 882, y + 62);
+          });
+          break;
+        }
+
+        case 4: {
+          // STATION 05: Spatial Scent Object (SSO) Light-Source Model & Interactive Radius
+          const scaledR = Math.round(165 * ssoRadiusValue);
+          ctx.strokeStyle = '#1e293b';
+          ctx.strokeRect(55, 115, 520, 560);
+          ctx.fillStyle = '#00e5ff';
+          ctx.font = '700 17px "JetBrains Mono", monospace';
+          ctx.fillText(`A · LIGHT-SOURCE MODEL (RADIUS = ${(ssoRadiusValue * 2.5).toFixed(1)}m)`, 85, 155);
+
+          const radGrad = ctx.createRadialGradient(315, 395, 12, 315, 395, scaledR);
+          radGrad.addColorStop(0, '#ff2e93');
+          radGrad.addColorStop(0.45, 'rgba(0, 229, 255, 0.38)');
+          radGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = radGrad;
+          ctx.beginPath();
+          ctx.arc(315, 395, scaledR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.setLineDash([8, 8]);
+          ctx.strokeStyle = '#00e5ff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(315, 395, Math.max(24, scaledR - 6), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#ff2e93';
+          ctx.beginPath();
+          ctx.arc(315, 395, 15, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '600 15px "JetBrains Mono", monospace';
+          ctx.fillText('Core: 100% Intensity', 95, 625);
+          ctx.fillStyle = '#00e5ff';
+          ctx.fillText('Boundary r: 0% Threshold', 325, 625);
+
+          ctx.strokeStyle = '#1e293b';
+          ctx.strokeRect(625, 115, 520, 560);
+          ctx.fillStyle = '#ff2e93';
+          ctx.font = '700 17px "JetBrains Mono", monospace';
+          ctx.fillText('B · 3D VOLUMETRIC GOVERNANCE BOUNDS', 655, 155);
+
+          drawIsoBox(885, 440, 170, 170, 180, '#00e5ff', 'rgba(0, 229, 255, 0.08)');
+          drawSilhouette(875, 415, 1.35, '#ff2e93');
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '500 15px "JetBrains Mono", monospace';
+          ctx.fillText('Attributes: ID · (x,y,z,r) · Attenuation · Consent', 665, 625);
+          break;
+        }
+
+        case 5: {
+          // STATION 06: 2x2 Isometric Olfactory Typology Grid
+          const quadW = 555;
+          const quadH = 305;
+          const quads = [
+            { x: 40, y: 95, title: '01 · Point of Interest (Place-Bound)', col: '#00e5ff' },
+            { x: 605, y: 95, title: '02 · Navigation Cues (Spatial Steering)', col: '#38bdf8' },
+            { x: 40, y: 415, title: '03 · Social Olfaction (Avatar Identity)', col: '#ff2e93' },
+            { x: 605, y: 415, title: '04 · Affective Zones (Person-Bound)', col: '#f43f5e' }
+          ];
+
+          quads.forEach((q, qIdx) => {
+            const isHighlighted = activeTypologyQuadrant === qIdx;
+            ctx.fillStyle = isHighlighted ? 'rgba(0, 229, 255, 0.09)' : '#030408';
+            ctx.fillRect(q.x, q.y, quadW, quadH);
+            ctx.strokeStyle = isHighlighted ? q.col : 'rgba(255, 255, 255, 0.24)';
+            ctx.lineWidth = isHighlighted ? 4 : 2;
+            ctx.strokeRect(q.x, q.y, quadW, quadH);
+
+            ctx.fillStyle = isHighlighted ? q.col : '#ffffff';
+            ctx.font = '700 18px "Space Grotesk", sans-serif';
+            ctx.fillText(q.title, q.x + 20, q.y + 32);
+          });
+
+          // Q1: Isometric Spice Market Stall + Silhouette in Concentric Rings
+          drawIsoBox(165, 275, 85, 65, 75, '#ffffff', '#05070c');
+          for (let r = 1; r <= 4; r++) {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.7 - r * 0.13})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(275, 330, r * 32, r * 14, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          drawSilhouette(275, 285, 0.85, '#ffffff');
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(430, 185, 48, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#00e5ff';
+          ctx.font = '600 14px "JetBrains Mono", monospace';
+          ctx.fillText('✦ Clove', 398, 178);
+          ctx.fillText('✹ Anise', 398, 202);
+
+          // Q2: Profile Head + S-Curve Arrow -> Coffee Pin + Isometric Cafe
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(695, 235, 32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(675, 260, 36, 26);
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(745, 235);
+          ctx.bezierCurveTo(845, 165, 815, 330, 935, 260);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(945, 255);
+          ctx.lineTo(926, 252);
+          ctx.lineTo(934, 270);
+          ctx.closePath();
+          ctx.fill();
+
+          drawIsoBox(1055, 265, 85, 75, 80, '#ffffff', '#05070c');
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(980, 225, 24, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '700 16px sans-serif';
+          ctx.fillText('☕', 969, 231);
+
+          // Q3: Social Olfaction - 3 Silhouettes + 6 Circular Icons
+          drawSilhouette(135, 595, 1.05, null);
+          drawSilhouette(315, 595, 1.15, '#ff2e93');
+          drawSilhouette(495, 595, 1.05, null);
+          const icons = ['🌸', '🍃', '💧', '🔥', '🌿', '✨'];
+          icons.forEach((ic, idx) => {
+            const ang = (idx / 6) * Math.PI * 2 - Math.PI / 2;
+            const ix = 315 + Math.cos(ang) * 92;
+            const iy = 565 + Math.sin(ang) * 68;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(ix, iy, 18, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.font = '15px sans-serif';
+            ctx.fillText(ic, ix - 9, iy + 5);
+          });
+
+          // Q4: Affective Zones - Split Isometric Room (Calm Clouds/Wheat/Happy vs Heat Ripples/Flames/Angry)
+          drawIsoBox(755, 625, 125, 110, 75, '#ffffff', 'rgba(0, 229, 255, 0.06)');
+          drawIsoBox(995, 625, 125, 110, 75, '#ffffff', 'rgba(244, 63, 94, 0.12)');
+          ctx.font = '24px sans-serif';
+          ctx.fillText('☁️ 😊 🌾', 698, 535);
+          ctx.fillText('🔥 😠 🔥', 945, 535);
+          drawSilhouette(755, 600, 0.72, '#00e5ff');
+          drawSilhouette(1000, 600, 0.72, '#f43f5e');
+          break;
+        }
+
+        case 6: {
+          // STATION 07: Regulatory Gap Matrix
+          const rows = [
+            { type: '1. Point of Interest', law: 'GDPR (Profiling, Art. 22) [7][12]', gap: 'No rule for paid, undisclosed commercial scent placement' },
+            { type: '2. Navigation Cues', law: 'EU AI Act Arts. 5(1)(a), (b) [5]', gap: 'No accountability for algorithmic destination steering' },
+            { type: '3. Social Olfaction', law: 'GDPR Arts. 4(14), 9 [7]', gap: 'No legal ban on spoofed avatar olfactory identities' },
+            { type: '4. Affective Zones', law: 'AI Act Arts. 3(39), 50(3), 5(1)(f) [5][6]', gap: 'Work/school ban only (Dec 2027); elsewhere disclosure ≠ consent' }
+          ];
+
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(55, 120, 1090, 56);
+          ctx.fillStyle = '#00e5ff';
+          ctx.font = '700 17px "JetBrains Mono", monospace';
+          ctx.fillText('EXPERIENCE TYPE', 80, 155);
+          ctx.fillText('LEGAL HOOK', 360, 155);
+          ctx.fillText('GOVERNANCE BLIND SPOT', 710, 155);
+
+          rows.forEach((r, i) => {
+            const y = 190 + i * 115;
+            ctx.fillStyle = i === 3 ? 'rgba(244, 63, 94, 0.14)' : 'rgba(15, 23, 42, 0.65)';
+            ctx.fillRect(55, y, 1090, 98);
+            ctx.strokeStyle = i === 3 ? '#f43f5e' : '#334155';
+            ctx.strokeRect(55, y, 1090, 98);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 18px "Space Grotesk", sans-serif';
+            ctx.fillText(r.type, 80, y + 55);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '600 15px "JetBrains Mono", monospace';
+            ctx.fillText(r.law, 360, y + 55);
+
+            ctx.fillStyle = '#fda4af';
+            ctx.font = '500 15px "Inter", sans-serif';
+            ctx.fillText(r.gap, 710, y + 55);
+          });
+          break;
+        }
+
+        case 7: {
+          // STATION 08: Ethical Principles & Avatar-to-Avatar Co-Presence Diagram
+          ctx.strokeStyle = '#334155';
+          ctx.strokeRect(55, 115, 1090, 290);
+          ctx.fillStyle = '#a855f7';
+          ctx.font = '700 17px "JetBrains Mono", monospace';
+          ctx.fillText('AVATAR-TO-AVATAR SHARED OLFACTORY CO-PRESENCE (1.5m RADIUS · MULTI-PARTY CONSENT)', 85, 152);
+
+          drawSilhouette(230, 305, 1.15, '#ff2e93');
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 16px "JetBrains Mono", monospace';
+          ctx.fillText('Avatar Alice (Bloom Profile)', 125, 382);
+
+          ctx.strokeStyle = '#00e5ff';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(310, 265);
+          ctx.lineTo(860, 265);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#00e5ff';
+          ctx.fillText('Digital Odor Vector Dv · Verified Identity & Consent Handshake', 385, 245);
+
+          drawSilhouette(950, 305, 1.15, '#00e5ff');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('User Avatar (Perception Engine)', 825, 382);
+
+          const laws = [
+            { title: '1. Law of Beneficence', desc: 'No subliminal emotional manipulation [4].', col: '#00e5ff' },
+            { title: '2. Justice & Active Role', desc: 'Inclusive of anosmia; user remains active [14].', col: '#a855f7' },
+            { title: '3. Transparency & Privacy', desc: 'Disclose origin & neuro-privacy [8][9][11].', col: '#ff2e93' }
+          ];
+          laws.forEach((lw, i) => {
+            const x = 55 + i * 372;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(x, 435, 346, 220);
+            ctx.strokeStyle = lw.col;
+            ctx.strokeRect(x, 435, 346, 220);
+            ctx.fillStyle = lw.col;
+            ctx.font = '700 20px "Space Grotesk", sans-serif';
+            ctx.fillText(lw.title, x + 24, 490);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '400 16px "Inter", sans-serif';
+            ctx.fillText(lw.desc, x + 24, 540);
+          });
+          break;
+        }
+
+        case 8: {
+          // STATION 09: Three Layers of Guidelines + Guardrail Inside Scent Control API Below the AI Model
+          const cols = [
+            { title: 'DESIGN (UI/UX)', items: ['• Bounded: 30s auto-cutoff', '• Legible: Visual scent radar', '• Exitable: One-Gesture Stop'], col: '#00e5ff' },
+            { title: 'ETHICAL DEFAULTS', items: ['• Opt-in: Affect inference OFF', '• Cultural: Sacred scent warnings', '• Anosmia: Visual radar profiles'], col: '#a855f7' },
+            { title: 'POLICY STANDARDS', items: ['• Data: Sensitive affect class', '• Unicode: Olfactory icon set', '• Audit: UNESCO EIA module'], col: '#ff2e93' }
+          ];
+
+          cols.forEach((c, i) => {
+            const x = 55 + i * 372;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(x, 120, 346, 310);
+            ctx.strokeStyle = c.col;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, 120, 346, 310);
+
+            ctx.fillStyle = c.col;
+            ctx.font = '700 19px "JetBrains Mono", monospace';
+            ctx.fillText(c.title, x + 24, 168);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '500 16px "Inter", sans-serif';
+            c.items.forEach((it, j) => {
+              ctx.fillText(it, x + 24, 225 + j * 54);
+            });
+          });
+
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+          ctx.fillRect(55, 465, 1090, 190);
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(55, 465, 1090, 190);
+
+          ctx.fillStyle = '#10b981';
+          ctx.font = '700 20px "JetBrains Mono", monospace';
+          ctx.fillText('HARD GUARDRAIL INSIDE SCENT CONTROL API · BELOW THE AI MODEL', 85, 518);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '400 18px "Inter", sans-serif';
+          ctx.fillText('AI adapts within the bounded chemical & temporal envelope—it cannot override user consent or kill-switch limits.', 85, 565);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '500 15px "JetBrains Mono", monospace';
+          ctx.fillText('MAX_DURATION = 30.0s  |  AFFECT_LOOP = OPT_IN_ONLY  |  REVOCATION = INSTANT_PURGE', 85, 615);
+          break;
+        }
+
+        case 9: {
+          // STATION 10: Empirical Foundation & Design Traceability Matrix (n = 98 User Survey)
+          ctx.fillStyle = '#00e5ff';
+          ctx.font = '700 19px "JetBrains Mono", monospace';
+          ctx.fillText('EMPIRICAL USER REQUIREMENTS SURVEY (n = 98) · DESIGN TRACEABILITY MATRIX [14]', 60, 130);
+
+          const bars = [
+            { label: 'Direct Drag-and-Drop Spatial Control (vs. Opaque AI)', pct: 82.0, col: '#00e5ff', trace: '→ 3D Direct Manipulator' },
+            { label: 'Event-Driven Trigger Activation (vs. Continuous Diffusion)', pct: 78.0, col: '#38bdf8', trace: '→ Bounded SSO Zones' },
+            { label: 'Minimalist Dark / Cool Atmospheric Palette', pct: 62.0, col: '#a855f7', trace: '→ Low-Noise Obsidian Hall' },
+            { label: 'Translucent Glassmorphism HUD Overlays', pct: 48.5, col: '#10b981', trace: '→ Non-Occluding Panels' },
+            { label: 'Trust in Fully Automated AI Scent Intensity', pct: 12.0, col: '#f43f5e', trace: '→ Hard API Guardrails' }
+          ];
+
+          bars.forEach((b, i) => {
+            const y = 175 + i * 102;
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '600 18px "Space Grotesk", sans-serif';
+            ctx.fillText(b.label, 60, y + 22);
+
+            ctx.fillStyle = b.col;
+            ctx.font = '700 20px "JetBrains Mono", monospace';
+            ctx.fillText(`${b.pct.toFixed(1)}%`, 760, y + 22);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '500 15px "JetBrains Mono", monospace';
+            ctx.fillText(b.trace, 875, y + 22);
+
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+            ctx.fillRect(60, y + 36, 770, 26);
+            ctx.fillStyle = b.col;
+            ctx.fillRect(60, y + 36, 770 * (b.pct / 100), 26);
+          });
+          break;
+        }
+
+        case 10: {
+          // STATION 11: Two Policy Asks & Final Liability Question
+          ctx.fillStyle = 'rgba(255, 46, 147, 0.12)';
+          ctx.fillRect(55, 115, 525, 290);
+          ctx.strokeStyle = '#ff2e93';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(55, 115, 525, 290);
+          ctx.fillStyle = '#ff2e93';
+          ctx.font = '700 17px "JetBrains Mono", monospace';
+          ctx.fillText('ASK 01 · DATA PROTECTION & MENTAL PRIVACY', 82, 160);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '600 21px "Space Grotesk", sans-serif';
+          ctx.fillText('Classify Inferred Sensory Affect as', 82, 215);
+          ctx.fillText('Sensitive Biometric Data', 82, 245);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '400 15px "Inter", sans-serif';
+          ctx.fillText('Whether or not it directly identifies a person [7][9][10].', 82, 298);
+
+          ctx.fillStyle = 'rgba(0, 229, 255, 0.12)';
+          ctx.fillRect(620, 115, 525, 290);
+          ctx.strokeStyle = '#00e5ff';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(620, 115, 525, 290);
+          ctx.fillStyle = '#00e5ff';
+          ctx.font = '700 17px "JetBrains Mono", monospace';
+          ctx.fillText('ASK 02 · INTERNATIONAL STANDARDISATION', 647, 160);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '600 21px "Space Grotesk", sans-serif';
+          ctx.fillText('Shared Visual Language for Olfaction', 647, 215);
+          ctx.fillText('(“Unicode for Scents”)', 647, 245);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '400 15px "Inter", sans-serif';
+          ctx.fillText('Explicitly designed to include people with anosmia [14].', 647, 298);
+
+          // Closing Question Banner
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+          ctx.fillRect(55, 440, 1090, 215);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(55, 440, 1090, 215);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 34px "Space Grotesk", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('“Who is liable when the smell is invisible?”', 600, 540);
+          ctx.fillStyle = '#00e5ff';
+          ctx.font = '500 16px "JetBrains Mono", monospace';
+          ctx.fillText('UNESCO & ENS-PSL · Panel A1 · 10 December 2026', 600, 595);
+          ctx.textAlign = 'left';
+          break;
+        }
+      }
+
+      stationArtworkDataUrls[stationIdx] = canvas.toDataURL('image/png');
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.anisotropy = 4;
+      stationTextures[stationIdx] = texture;
+      return texture;
+    }
+
+    function refreshStationScreenTexture(idx) {
+      if (!holographicScreens[idx]) return;
+      const newTex = generateStationTexture(idx);
+      holographicScreens[idx].material.map = newTex;
+      holographicScreens[idx].material.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 4. THREE.JS CLEAN 3D METAVERSE WORLD, AVATARS & INTERACTIVE ZONES
+    // =========================================================================
+    let scene, camera, renderer, ambientLight, keyLight, rimLight;
+    let currentStation = 0;
+    let isFreeRoamMode = false;
+    let hudVisible = true;
+    let apiStopped = false;
+    let anosmiaViewActive = false;
+
+    // User Avatar & Physics State
+    let avatarGroup, leftLeg, rightLeg, leftArm, rightArm, avatarAuraRing, avatarHead;
+    const avatarPos = new THREE.Vector3(0, 0, 2.2);
+    const avatarGoal = new THREE.Vector3(0, 0, 2.2);
+    let avatarYaw = Math.PI;
+    const keysPressed = {};
+
+    // Second Avatar ("Avatar Alice") at Stations 08 & 09
+    let aliceGroup, aliceAuraRing, aliceBeacon;
+    const alicePos = new THREE.Vector3(-6.3, 0, -68.0); // Positioned at Station 08 (and mirrored/reachable)
+    let aliceConsentState = 'pending'; // 'pending' | 'accepted' | 'spoofed' | 'stopped'
+
+    // Camera Orbit & Smooth Third-Person Tracking
+    const camPos = new THREE.Vector3(0, 3.6, 8.5);
+    const camLook = new THREE.Vector3(1.2, 1.9, -2.0);
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let userOrbit = { theta: 0, phi: 0 };
+
+    // Interactive Station Meshes
+    const stationPedestals = [];
+    const holographicScreens = [];
+    const anosmiaRingGroups = [];
+    const stackLayerMeshes = [];
+    let ssoLocalizedSphere = null;
+    let ssoWireSphere = null;
+    let commercialNudgeBeacon = null;
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    function initWorld() {
+      const canvas = document.getElementById('game-canvas');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x07090e);
+      scene.fog = new THREE.FogExp2(0x07090e, 0.017);
+
+      camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 220);
+      camera.position.copy(camPos);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Clean architectural lighting
+      ambientLight = new THREE.AmbientLight(0x475569, 1.5);
+      scene.add(ambientLight);
+
+      keyLight = new THREE.DirectionalLight(0x00e5ff, 1.2);
+      keyLight.position.set(12, 24, 15);
+      scene.add(keyLight);
+
+      rimLight = new THREE.DirectionalLight(0xff2e93, 0.9);
+      rimLight.position.set(-15, 16, -20);
+      scene.add(rimLight);
+
+      // Minimalist Obsidian Floor + Subtle Architectural Grid
+      const floorGeo = new THREE.PlaneGeometry(180, 260);
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x07090e,
+        roughness: 0.35,
+        metalness: 0.78
+      });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.z = -50;
+      scene.add(floor);
+
+      const grid = new THREE.GridHelper(180, 90, 0x1e293b, 0x0f172a);
+      grid.position.y = 0.01;
+      grid.position.z = -50;
+      scene.add(grid);
+
+      // Build Glowing S-Curve Pathway Connecting All 11 Stations
+      const pathPoints = STATIONS.map(s => new THREE.Vector3(s.pos[0], 0.03, s.pos[2]));
+      const pathCurve = new THREE.CatmullRomCurve3(pathPoints);
+      const tubeGeo = new THREE.TubeGeometry(pathCurve, 180, 0.05, 8, false);
+      const tubeMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.45 });
+      scene.add(new THREE.Mesh(tubeGeo, tubeMat));
+
+      // Build All 11 Exhibition Pedestals & Holographic Screens
+      STATIONS.forEach((st, idx) => {
+        buildExhibitionStation(st, idx);
+      });
+
+      // Build User 3D Humanoid Avatar & Second Avatar ("Avatar Alice")
+      buildHumanoidAvatar();
+      buildAvatarAlice();
+
+      setupEventListeners(canvas);
+      window.addEventListener('resize', onResize);
+    }
+
+    function buildExhibitionStation(station, idx) {
+      const group = new THREE.Group();
+      group.position.set(...station.pos);
+
+      // Glowing Circular Floor Pedestal
+      const discGeo = new THREE.CylinderGeometry(1.35, 1.45, 0.08, 48);
+      const discMat = new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        emissive: station.accent,
+        emissiveIntensity: 0.25,
+        roughness: 0.2,
+        metalness: 0.8
+      });
+      const disc = new THREE.Mesh(discGeo, discMat);
+      disc.position.y = 0.04;
+      group.add(disc);
+
+      // Outer Neon Pedestal Ring
+      const ringGeo = new THREE.RingGeometry(1.38, 1.5, 48);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: station.accent,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.85
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.09;
+      group.add(ring);
+
+      // Anosmia Accessibility Geometric Concentric Zone Rings (Hidden until 'Anosmia View' is toggled ON)
+      const anosmiaGroup = new THREE.Group();
+      anosmiaGroup.visible = false;
+      [1.8, 2.4, 3.0].forEach((rad, rIdx) => {
+        const aRingGeo = new THREE.RingGeometry(rad, rad + 0.05, 64);
+        const aRingMat = new THREE.MeshBasicMaterial({
+          color: 0xf59e0b,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.7 - rIdx * 0.18
+        });
+        const aRing = new THREE.Mesh(aRingGeo, aRingMat);
+        aRing.rotation.x = -Math.PI / 2;
+        aRing.position.y = 0.11 + rIdx * 0.02;
+        anosmiaGroup.add(aRing);
+      });
+      group.add(anosmiaGroup);
+      anosmiaRingGroups.push(anosmiaGroup);
+
+      // Large In-World Holographic Display Billboard (4.8m x 3.0m)
+      const tex = generateStationTexture(idx);
+      const screenGeo = new THREE.PlaneGeometry(4.8, 3.0);
+      const screenMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        side: THREE.DoubleSide
+      });
+      const screenMesh = new THREE.Mesh(screenGeo, screenMat);
+      screenMesh.position.set(...station.screenOffset);
+      screenMesh.rotation.y = station.screenRotY;
+      screenMesh.userData = { stationIndex: idx };
+      group.add(screenMesh);
+      holographicScreens.push(screenMesh);
+
+      // Sleek Support Pylon under Hologram
+      const pylonGeo = new THREE.CylinderGeometry(0.05, 0.08, 0.85, 16);
+      const pylonMat = new THREE.MeshBasicMaterial({ color: station.accent, transparent: true, opacity: 0.6 });
+      const pylon = new THREE.Mesh(pylonGeo, pylonMat);
+      pylon.position.set(station.screenOffset[0], 0.42, station.screenOffset[2]);
+      group.add(pylon);
+
+      // Station 04: Interactive 4-Layer Architecture Stack 3D Sculpture
+      if (idx === 3) {
+        const layerColors = [0x00e5ff, 0xa855f7, 0xf59e0b, 0x10b981];
+        for (let l = 0; l < 4; l++) {
+          const boxGeo = new THREE.BoxGeometry(1.35, 0.16, 1.35);
+          const boxMat = new THREE.MeshStandardMaterial({
+            color: 0x0f172a,
+            emissive: layerColors[l],
+            emissiveIntensity: 0.35,
+            transparent: true,
+            opacity: 0.88
+          });
+          const boxMesh = new THREE.Mesh(boxGeo, boxMat);
+          boxMesh.position.set(-1.95, 2.05 - l * 0.42, -1.6);
+          group.add(boxMesh);
+          stackLayerMeshes.push(boxMesh);
+        }
+      }
+
+      // Station 05: Interactive 3D Light-Source Model Sphere
+      if (idx === 4) {
+        const coreGeo = new THREE.SphereGeometry(0.68, 28, 28);
+        const coreMat = new THREE.MeshBasicMaterial({
+          color: 0xff2e93,
+          transparent: true,
+          opacity: 0.32
+        });
+        ssoLocalizedSphere = new THREE.Mesh(coreGeo, coreMat);
+        ssoLocalizedSphere.position.set(-1.95, 1.45, -1.6);
+
+        const wireGeo = new THREE.SphereGeometry(0.74, 20, 20);
+        const wireMat = new THREE.MeshBasicMaterial({
+          color: 0x00e5ff,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.55
+        });
+        ssoWireSphere = new THREE.Mesh(wireGeo, wireMat);
+        ssoLocalizedSphere.add(ssoWireSphere);
+        group.add(ssoLocalizedSphere);
+      }
+
+      // Station 06: Commercial Subliminal Beacon Sculpture
+      if (idx === 5) {
+        const bGeo = new THREE.OctahedronGeometry(0.45, 0);
+        const bMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, wireframe: true });
+        commercialNudgeBeacon = new THREE.Mesh(bGeo, bMat);
+        commercialNudgeBeacon.position.set(1.5, 1.35, -1.2);
+        group.add(commercialNudgeBeacon);
+      }
+
+      scene.add(group);
+      stationPedestals.push({ group, ring, disc });
+    }
+
+    function buildHumanoidAvatar() {
+      avatarGroup = new THREE.Group();
+      avatarGroup.position.copy(avatarPos);
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        emissive: 0x00e5ff,
+        emissiveIntensity: 0.3,
+        roughness: 0.25,
+        metalness: 0.85
+      });
+
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x00e5ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.35
+      });
+
+      const torsoGeo = new THREE.CylinderGeometry(0.24, 0.18, 0.72, 16);
+      const torso = new THREE.Mesh(torsoGeo, bodyMat);
+      torso.position.y = 1.15;
+      torso.add(new THREE.Mesh(torsoGeo, wireMat));
+      avatarGroup.add(torso);
+
+      const headGeo = new THREE.SphereGeometry(0.17, 20, 20);
+      avatarHead = new THREE.Mesh(headGeo, bodyMat);
+      avatarHead.position.y = 1.72;
+      const visorGeo = new THREE.BoxGeometry(0.22, 0.06, 0.16);
+      const visorMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
+      const visor = new THREE.Mesh(visorGeo, visorMat);
+      visor.position.set(0, 0.01, 0.1);
+      avatarHead.add(visor);
+      avatarGroup.add(avatarHead);
+
+      const limbGeo = new THREE.CylinderGeometry(0.065, 0.055, 0.68, 12);
+      leftLeg = new THREE.Mesh(limbGeo, bodyMat);
+      leftLeg.position.set(-0.11, 0.42, 0);
+      avatarGroup.add(leftLeg);
+
+      rightLeg = new THREE.Mesh(limbGeo, bodyMat);
+      rightLeg.position.set(0.11, 0.42, 0);
+      avatarGroup.add(rightLeg);
+
+      const armGeo = new THREE.CylinderGeometry(0.055, 0.045, 0.62, 12);
+      leftArm = new THREE.Mesh(armGeo, bodyMat);
+      leftArm.position.set(-0.31, 1.15, 0);
+      avatarGroup.add(leftArm);
+
+      rightArm = new THREE.Mesh(armGeo, bodyMat);
+      rightArm.position.set(0.31, 1.15, 0);
+      avatarGroup.add(rightArm);
+
+      const auraGeo = new THREE.RingGeometry(0.62, 0.68, 48);
+      const auraMat = new THREE.MeshBasicMaterial({
+        color: 0x00e5ff,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.65
+      });
+      avatarAuraRing = new THREE.Mesh(auraGeo, auraMat);
+      avatarAuraRing.rotation.x = -Math.PI / 2;
+      avatarAuraRing.position.y = 0.05;
+      avatarGroup.add(avatarAuraRing);
+
+      scene.add(avatarGroup);
+    }
+
+    function buildAvatarAlice() {
+      // Second Avatar ("Avatar Alice — Olfactory Profile: Bloom [Jasmine, Bergamot, Green Tea], 1.5m radius")
+      aliceGroup = new THREE.Group();
+      aliceGroup.position.copy(alicePos);
+      aliceGroup.rotation.y = -0.65;
+
+      const aliceMat = new THREE.MeshStandardMaterial({
+        color: 0x1e1b4b,
+        emissive: 0xa855f7,
+        emissiveIntensity: 0.35,
+        roughness: 0.25,
+        metalness: 0.85
+      });
+
+      const aliceWire = new THREE.MeshBasicMaterial({
+        color: 0xff2e93,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.38
+      });
+
+      const torsoGeo = new THREE.CylinderGeometry(0.22, 0.17, 0.72, 16);
+      const torso = new THREE.Mesh(torsoGeo, aliceMat);
+      torso.position.y = 1.15;
+      torso.add(new THREE.Mesh(torsoGeo, aliceWire));
+      aliceGroup.add(torso);
+
+      const headGeo = new THREE.SphereGeometry(0.165, 20, 20);
+      const head = new THREE.Mesh(headGeo, aliceMat);
+      head.position.y = 1.72;
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.055, 0.15), new THREE.MeshBasicMaterial({ color: 0xff2e93 }));
+      visor.position.set(0, 0.01, 0.1);
+      head.add(visor);
+      aliceGroup.add(head);
+
+      const limbGeo = new THREE.CylinderGeometry(0.06, 0.05, 0.68, 12);
+      const lLeg = new THREE.Mesh(limbGeo, aliceMat);
+      lLeg.position.set(-0.1, 0.42, 0);
+      const rLeg = new THREE.Mesh(limbGeo, aliceMat);
+      rLeg.position.set(0.1, 0.42, 0);
+      aliceGroup.add(lLeg, rLeg);
+
+      // 1.5m Co-Presence Olfactory Aura Ring (Lavender-Cyan)
+      const auraGeo = new THREE.RingGeometry(1.42, 1.5, 64);
+      const auraMat = new THREE.MeshBasicMaterial({
+        color: 0xa855f7,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.72
+      });
+      aliceAuraRing = new THREE.Mesh(auraGeo, auraMat);
+      aliceAuraRing.rotation.x = -Math.PI / 2;
+      aliceAuraRing.position.y = 0.06;
+      aliceGroup.add(aliceAuraRing);
+
+      // Subtle floating identity diamond above Avatar Alice
+      const beaconGeo = new THREE.OctahedronGeometry(0.16, 0);
+      const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff2e93, wireframe: true });
+      aliceBeacon = new THREE.Mesh(beaconGeo, beaconMat);
+      aliceBeacon.position.y = 2.15;
+      aliceGroup.add(aliceBeacon);
+
+      scene.add(aliceGroup);
+    }
+
+    // =========================================================================
+    // 5. FOUR SPECIAL INTERACTIVE SCIENTIFIC FEATURES (STRICTLY SILENT)
+    // =========================================================================
+
+    // FEATURE 1: SUBLIMINAL NUDGE LIVE EXPERIMENT (STATIONS 06 & 07)
+    function evaluateSubliminalNudge(stationIdx) {
+      const banner = document.getElementById('nudge-audit-banner');
+      const msgEl = document.getElementById('nudge-audit-msg');
+      const driftEl = document.getElementById('telemetry-drift');
+
+      if (stationIdx === 5) {
+        // Station 06: Navigation Cues
+        scene.background.setHex(0x120d08);
+        scene.fog.color.setHex(0x120d08);
+        keyLight.color.setHex(0xf59e0b);
+        msgEl.textContent = 'Navigation Cues Zone: Undisclosed commercial scent trail gently steered avatar trajectory toward vendor beacon (EU AI Act Art. 5(1)(a) risk).';
+        driftEl.textContent = '+14.2° toward Commercial Beacon';
+        banner.classList.remove('hidden');
+      } else if (stationIdx === 6) {
+        // Station 07: Affective Zones
+        scene.background.setHex(0x14080e);
+        scene.fog.color.setHex(0x14080e);
+        keyLight.color.setHex(0xf43f5e);
+        msgEl.textContent = 'Affective Zone: Closed-loop biometric emotion modulation triggered without explicit opt-in consent (AI Act Arts. 5(1)(f) & 50(3) gap).';
+        driftEl.textContent = 'Closed-Loop Valence Shift (+0.38)';
+        banner.classList.remove('hidden');
+      } else {
+        // Restore clean obsidian lighting
+        scene.background.setHex(0x07090e);
+        scene.fog.color.setHex(0x07090e);
+        keyLight.color.setHex(0x00e5ff);
+        banner.classList.add('hidden');
+      }
+    }
+
+    function toggleNudgeTelemetry() {
+      const det = document.getElementById('nudge-telemetry-details');
+      det.classList.toggle('hidden');
+    }
+
+    function dismissNudgeBanner() {
+      document.getElementById('nudge-audit-banner').classList.add('hidden');
+    }
+
+    // FEATURE 2: ANOSMIA ACCESSIBILITY VIEW (5-AXIS CHEMICAL RADAR + 3D RINGS)
+    function toggleAnosmiaView() {
+      anosmiaViewActive = !anosmiaViewActive;
+      const badge = document.getElementById('anosmia-badge-text');
+      const panel = document.getElementById('anosmia-radar-panel');
+
+      anosmiaRingGroups.forEach(g => {
+        g.visible = anosmiaViewActive && !apiStopped;
+      });
+
+      if (anosmiaViewActive) {
+        badge.textContent = 'Anosmia View: ON';
+        badge.className = 'font-mono-code text-amber-300 font-bold';
+        panel.classList.remove('hidden');
+        drawAnosmiaRadarChart(STATIONS[currentStation].scentProfile);
+      } else {
+        badge.textContent = 'Anosmia View: OFF';
+        badge.className = 'font-mono-code text-slate-200';
+        panel.classList.add('hidden');
+      }
+    }
+
+    function drawAnosmiaRadarChart(profile) {
+      const canvas = document.getElementById('anosmia-radar-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2 + 4;
+      const maxR = 56;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const axes = ['Floral', 'Woody', 'Spicy', 'Sweet', 'Fresh'];
+      const vals = apiStopped
+        ? [0, 0, 0, 0, 0]
+        : axes.map(k => (profile[k] || 50) / 100);
+
+      // Draw 3 concentric pentagon grid levels
+      for (let lvl = 1; lvl <= 3; lvl++) {
+        const r = (maxR * lvl) / 3;
+        ctx.beginPath();
+        axes.forEach((_, idx) => {
+          const ang = (idx / axes.length) * Math.PI * 2 - Math.PI / 2;
+          const x = cx + Math.cos(ang) * r;
+          const y = cy + Math.sin(ang) * r;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Draw axis lines & labels
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.textAlign = 'center';
+      axes.forEach((label, idx) => {
+        const ang = (idx / axes.length) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(ang) * maxR;
+        const y = cy + Math.sin(ang) * maxR;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.stroke();
+
+        const lx = cx + Math.cos(ang) * (maxR + 18);
+        const ly = cy + Math.sin(ang) * (maxR + 14) + 3;
+        ctx.fillText(label, lx, ly);
+      });
+
+      // Draw chemical profile polygon
+      ctx.beginPath();
+      vals.forEach((v, idx) => {
+        const ang = (idx / axes.length) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(ang) * (maxR * v);
+        const y = cy + Math.sin(ang) * (maxR * v);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.32)';
+      ctx.fill();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      document.getElementById('anosmia-compound-label').textContent = apiStopped
+        ? 'API LOCKED · 0.0 PPM (PURGED)'
+        : profile.label;
+    }
+
+    // FEATURE 3: SECOND AVATAR ("AVATAR ALICE") & MULTI-PARTY CONSENT + ONE-GESTURE STOP
+    function positionAvatarAliceForStation(idx) {
+      if (idx === 7) {
+        // Station 08: Ethical Principles & Co-Presence
+        alicePos.set(-6.5, 0, -67.6);
+      } else if (idx === 8) {
+        // Station 09: Guardrails
+        alicePos.set(9.4, 0, -77.1);
+      } else {
+        alicePos.set(-6.5, 0, -67.6);
+      }
+      if (aliceGroup) {
+        aliceGroup.position.copy(alicePos);
+      }
+    }
+
+    function handleAliceConsent(action) {
+      const badge = document.getElementById('alice-status-badge');
+      if (action === 'accept') {
+        aliceConsentState = 'accepted';
+        badge.textContent = 'VERIFIED · CONSENT GRANTED';
+        badge.className = 'font-mono-code text-[10px] px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/50';
+        if (aliceAuraRing) aliceAuraRing.material.color.setHex(0x10b981);
+      } else if (action === 'spoof') {
+        aliceConsentState = 'spoofed';
+        badge.textContent = 'FLAGGED · SPOOF ALERT';
+        badge.className = 'font-mono-code text-[10px] px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/50';
+        if (aliceAuraRing) aliceAuraRing.material.color.setHex(0xf59e0b);
+      }
+    }
+
+    function triggerOneGestureStop() {
+      apiStopped = true;
+      aliceConsentState = 'stopped';
+      updateApiStatusHud();
+    }
+
+    function toggleOneGestureStop() {
+      apiStopped = !apiStopped;
+      if (!apiStopped) aliceConsentState = 'pending';
+      updateApiStatusHud();
+    }
+
+    function updateApiStatusHud() {
+      const dot = document.getElementById('global-api-dot');
+      const lbl = document.getElementById('global-api-label');
+      const badge = document.getElementById('alice-status-badge');
+
+      anosmiaRingGroups.forEach(g => {
+        g.visible = anosmiaViewActive && !apiStopped;
+      });
+
+      if (apiStopped) {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e]';
+        lbl.innerHTML = '<span class="text-rose-400 font-bold">API LOCKED · 0.0 PPM</span>';
+        if (badge) {
+          badge.textContent = 'REVOKED & PURGED';
+          badge.className = 'font-mono-code text-[10px] px-2 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-400/50';
+        }
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+        lbl.textContent = 'API ENVELOPE: ACTIVE';
+        if (badge) {
+          badge.textContent = 'AWAITING CONSENT';
+          badge.className = 'font-mono-code text-[10px] px-2 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-400/40';
+        }
+      }
+
+      if (anosmiaViewActive) {
+        drawAnosmiaRadarChart(STATIONS[currentStation].scentProfile);
+      }
+      renderStationHud(STATIONS[currentStation]);
+    }
+
+    // FEATURE 4: DYNAMIC LIVE AUDIENCE QR CODE (STATION 11)
+    function renderLiveAudienceQrCode() {
+      const qrCanvas = document.getElementById('audience-qr-canvas');
+      const urlLabel = document.getElementById('audience-qr-url');
+      if (!qrCanvas) return;
+      const liveUrl = window.location.href || 'https://invisible-by-design.netlify.app';
+      if (urlLabel) urlLabel.textContent = liveUrl;
+
+      if (typeof QRious !== 'undefined') {
+        new QRious({
+          element: qrCanvas,
+    // FEATURE 4: COMPLETE HARVARD REFERENCES RENDERER (SLIDE 11 INLINE + DRAWER)
+    function buildHarvardReferencesHtml() {
+      return HARVARD_REFERENCES.map(r => `
+        <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[11px] text-slate-300 leading-relaxed">
+          <span class="font-mono-code text-[#00e5ff] font-bold mr-1.5">[${r.id}]</span>${r.text}
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. STATION NAVIGATION, INTERACTIVE CONTROLS & HUD RENDERING
+    // =========================================================================
+      // Station 11: Full Harvard References List [1-14] directly in view (NO QR code)
+      if (st.id === 10) {
+        stationSpecificControls = `
+          <div class="mt-3 pt-3 border-t border-white/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[10px] uppercase tracking-wider text-[#00e5ff] font-bold">
+                HARVARD REFERENCES [1–14]
+              </span>
+              <button onclick="toggleReferencesDrawer(true)" class="px-2 py-0.5 rounded bg-white/10 hover:bg-[#00e5ff]/20 font-mono-code text-[10px] text-[#00e5ff] transition cursor-pointer">
+                EXPAND DRAWER ↗
+              </button>
+            </div>
+            <div class="space-y-1.5 max-h-52 overflow-y-auto hud-scroll pr-1">
+              ${buildHarvardReferencesHtml()}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="animate-card">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="font-mono-code text-[11px] uppercase tracking-wider text-[#00e5ff]">${st.tag}</span>
+            <button onclick="openDiagramLightbox(${st.id})" class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-white/10 hover:bg-[#00e5ff]/25 text-slate-200 hover:text-[#00e5ff] transition cursor-pointer">
+              ZOOM DIAGRAM ↗
+            </button>
+          </div>
+          <h2 class="text-lg md:text-xl font-bold text-white leading-snug mb-2">
+            ${st.title}
+          </h2>
+          ${st.subtitle ? `<p class="text-xs text-slate-300 mb-2.5 leading-relaxed">${st.subtitle}</p>` : ''}
+          <ul class="space-y-1.5 text-xs text-slate-300 leading-relaxed">
+            ${st.bullets.map(b => `<li class="pl-3 border-l-2 border-[#00e5ff]/45">${b}</li>`).join('')}
+          </ul>
+          ${stationSpecificControls}
+        </div>
+      `;
+    }
+      }
+
+      stationPedestals.forEach((p, pIdx) => {
+        p.ring.material.opacity = pIdx === idx ? 1.0 : 0.35;
+        p.disc.material.emissiveIntensity = pIdx === idx ? 0.55 : 0.15;
+      });
+
+      document.getElementById('station-counter').innerHTML = `<span class="text-[#00e5ff] font-bold">${String(idx + 1).padStart(2, '0')}</span>/11`;
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-next-label').textContent = idx === STATIONS.length - 1 ? 'Restart Tour' : 'Walk Next';
+
+      evaluateSubliminalNudge(idx);
+
+      if (anosmiaViewActive) {
+        drawAnosmiaRadarChart(st.scentProfile);
+      }
+
+      renderStationHud(st);
+      renderWaypointStrip();
+    }
+
+    function nextStation() {
+      if (currentStation < STATIONS.length - 1) {
+        selectStation(currentStation + 1, true);
+      } else {
+        selectStation(0, true);
+      }
+    }
+
+    function prevStation() {
+      if (currentStation > 0) {
+        selectStation(currentStation - 1, true);
+      }
+    }
+
+    function highlightStackLayer(layerIdx) {
+      stackLayerMeshes.forEach((mesh, idx) => {
+        mesh.material.emissiveIntensity = idx === layerIdx ? 0.95 : 0.3;
+        mesh.scale.setScalar(idx === layerIdx ? 1.12 : 1.0);
+      });
+    }
+
+    function updateSsoRadius(val) {
+      ssoRadiusValue = parseFloat(val);
+      const valLbl = document.getElementById('sso-radius-val');
+      if (valLbl) valLbl.textContent = `${(ssoRadiusValue * 2.5).toFixed(1)}m`;
+      refreshStationScreenTexture(4);
+    }
+
+    function focusTypologyQuadrant(qIdx) {
+      activeTypologyQuadrant = activeTypologyQuadrant === qIdx ? -1 : qIdx;
+      refreshStationScreenTexture(5);
+      renderStationHud(STATIONS[5]);
+    }
+
+    function renderStationHud(st) {
+      const container = document.getElementById('station-hud-card');
+      let stationSpecificControls = '';
+
+      // Station 04: Interactive Layer Hover Selector
+      if (st.id === 3) {
+        stationSpecificControls = `
+          <div class="mt-3 pt-3 border-t border-white/10">
+            <div class="font-mono-code text-[10px] text-slate-400 uppercase mb-1.5">Inspect 3D Stack Layer:</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${['L1 UI', 'L2 MEL', 'L3 BIL', 'L4 HW'].map((lbl, idx) => `
+                <button onmouseenter="highlightStackLayer(${idx})" onclick="highlightStackLayer(${idx})" class="py-1 rounded-lg bg-white/5 hover:bg-[#00e5ff]/20 border border-white/10 hover:border-[#00e5ff]/50 font-mono-code text-[10px] text-slate-200 transition cursor-pointer">
+                  ${lbl}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // Station 05: Live Light-Source Radius Slider
+      if (st.id === 4) {
+        stationSpecificControls = `
+          <div class="mt-3 pt-3 border-t border-white/10">
+            <div class="flex items-center justify-between font-mono-code text-[11px] mb-1.5">
+              <span class="text-slate-300">SSO Perception Radius (r):</span>
+              <span id="sso-radius-val" class="text-[#00e5ff] font-bold">${(ssoRadiusValue * 2.5).toFixed(1)}m</span>
+            </div>
+            <input type="range" min="0.5" max="1.6" step="0.1" value="${ssoRadiusValue}" oninput="updateSsoRadius(this.value)" class="w-full" />
+          </div>
+        `;
+      }
+
+      // Station 06: Interactive 4-Quadrant Typology Selector
+      if (st.id === 5) {
+        const qNames = ['1. Point of Interest', '2. Navigation Cues', '3. Social Olfaction', '4. Affective Zones'];
+        stationSpecificControls = `
+          <div class="mt-3 pt-3 border-t border-white/10">
+            <div class="font-mono-code text-[10px] text-slate-400 uppercase mb-1.5">Highlight 2×2 Hologram Quadrant:</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${qNames.map((name, qIdx) => `
+                <button onclick="focusTypologyQuadrant(${qIdx})" class="px-2 py-1.5 rounded-lg font-mono-code text-[10px] text-left transition cursor-pointer ${
+                  activeTypologyQuadrant === qIdx
+                    ? 'bg-[#00e5ff]/25 text-[#00e5ff] border border-[#00e5ff]/60 font-bold'
+                    : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'
+                }">
+                  ${name}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // Station 09: One-Gesture Stop Guardrail Button
+      if (st.id === 8) {
+        stationSpecificControls = `
+          <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+            <span class="font-mono-code text-[11px] text-slate-300">Scent Control API:</span>
+            <button onclick="toggleOneGestureStop()" class="px-3 py-1.5 rounded-xl font-mono-code text-[11px] font-bold transition cursor-pointer ${
+              apiStopped ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50' : 'bg-rose-600 hover:bg-rose-500 text-white kill-pulse'
+            }">
+              ${apiStopped ? '↻ RESTORE ENVELOPE' : '⏹ ONE-GESTURE STOP'}
+            </button>
+          </div>
+        `;
+      }
+
+      // Station 11: Dynamic Live Audience QR Code Card + References Link
+      if (st.id === 10) {
+        stationSpecificControls = `
+          <div class="mt-3 pt-3 border-t border-white/10 flex items-center gap-3.5 bg-white/[0.04] p-3 rounded-2xl border border-white/10">
+            <div class="bg-white p-1.5 rounded-xl shrink-0">
+              <canvas id="audience-qr-canvas" width="132" height="132"></canvas>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono-code text-[10px] uppercase tracking-wider text-[#00e5ff] font-bold">
+                LIVE AUDIENCE QR ACCESS
+              </div>
+              <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                Scan to explore this 3D Metaverse exhibition &amp; full Harvard bibliography on your device.
+              </p>
+              <div id="audience-qr-url" class="font-mono-code text-[9px] text-slate-400 truncate mt-1"></div>
+              <button onclick="toggleReferencesDrawer(true)" class="mt-2 px-2.5 py-1 rounded-lg bg-[#00e5ff]/20 hover:bg-[#00e5ff]/30 border border-[#00e5ff]/40 font-mono-code text-[10px] font-bold text-[#00e5ff] transition cursor-pointer">
+                Open References [1–14] ↗
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="animate-card">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="font-mono-code text-[11px] uppercase tracking-wider text-[#00e5ff]">${st.tag}</span>
+            <button onclick="openDiagramLightbox(${st.id})" class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-white/10 hover:bg-[#00e5ff]/25 text-slate-200 hover:text-[#00e5ff] transition cursor-pointer">
+              ZOOM DIAGRAM ↗
+            </button>
+          </div>
+          <h2 class="text-lg md:text-xl font-bold text-white leading-snug mb-2">
+            ${st.title}
+          </h2>
+          ${st.subtitle ? `<p class="text-xs text-slate-300 mb-2.5 leading-relaxed">${st.subtitle}</p>` : ''}
+          <ul class="space-y-1.5 text-xs text-slate-300 leading-relaxed">
+            ${st.bullets.map(b => `<li class="pl-3 border-l-2 border-[#00e5ff]/45">${b}</li>`).join('')}
+          </ul>
+          ${stationSpecificControls}
+        </div>
+      `;
+
+      if (st.id === 10) {
+        renderLiveAudienceQrCode();
+      }
+    }
+
+    function renderWaypointStrip() {
+      const strip = document.getElementById('waypoint-strip');
+      strip.innerHTML = STATIONS.map((s, idx) => `
+        <button onclick="selectStation(${idx}, true)" class="px-2 py-1 rounded-lg font-mono-code text-[10px] whitespace-nowrap transition cursor-pointer ${
+          idx === currentStation
+            ? 'bg-[#00e5ff]/25 text-[#00e5ff] border border-[#00e5ff]/50 font-bold'
+            : 'text-slate-400 hover:text-white hover:bg-white/10'
+        }">
+          ${s.short}
+        </button>
+      `).join('');
+    }
+
+    function toggleControlMode() {
+      isFreeRoamMode = !isFreeRoamMode;
+      const badge = document.getElementById('mode-badge-text');
+      const dot = document.getElementById('mode-indicator-dot');
+      if (isFreeRoamMode) {
+        badge.textContent = 'FREE-ROAM (WASD)';
+        badge.className = 'font-mono-code text-[#ff2e93]';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[#ff2e93] shadow-[0_0_10px_#ff2e93]';
+      } else {
+        badge.textContent = 'GUIDED TOUR';
+        badge.className = 'font-mono-code text-[#00e5ff]';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[#00e5ff] shadow-[0_0_10px_#00e5ff]';
+        selectStation(currentStation, true);
+      }
+    }
+
+    function openDiagramLightbox(idx) {
+      const st = STATIONS[idx];
+      document.getElementById('lightbox-tag').textContent = st.tag;
+      document.getElementById('lightbox-title').textContent = st.title;
+      document.getElementById('lightbox-img').src = stationArtworkDataUrls[idx];
+      const box = document.getElementById('diagram-lightbox');
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+    }
+
+    function closeDiagramLightbox() {
+      const box = document.getElementById('diagram-lightbox');
+      box.classList.add('hidden');
+      box.classList.remove('flex');
+    }
+
+    function toggleReferencesDrawer(show) {
+      const drawer = document.getElementById('references-drawer');
+      if (show) {
+        document.getElementById('references-list').innerHTML = buildHarvardReferencesHtml();
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+      } else {
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+      }
+    }
+
+    function toggleHudVisibility() {
+      hudVisible = !hudVisible;
+      const aside = document.getElementById('station-hud-container');
+      aside.style.opacity = hudVisible ? '1' : '0';
+      aside.style.pointerEvents = 'none';
+      document.getElementById('station-hud-card').style.pointerEvents = hudVisible ? 'auto' : 'none';
+      document.getElementById('hud-vis-label').textContent = hudVisible ? 'Hide HUD (H)' : 'Show HUD (H)';
+    }
+
+    // =========================================================================
+    // 7. INPUT LISTENERS (WASD / ARROWS / MOUSE ORBIT / BILLBOARD RAYCAST)
+    // =========================================================================
+    function setupEventListeners(canvas) {
+      let downPos = { x: 0, y: 0 };
+
+      canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        prevPointer = { x: e.clientX, y: e.clientY };
+        downPos = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        prevPointer = { x: e.clientX, y: e.clientY };
+        userOrbit.theta -= dx * 0.005;
+        userOrbit.phi = Math.max(-0.25, Math.min(0.45, userOrbit.phi + dy * 0.004));
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        isDragging = false;
+        const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+        if (dist < 6 && e.target === canvas) {
+          pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+          pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
+          const hits = raycaster.intersectObjects(holographicScreens);
+          if (hits.length > 0) {
+            const clickedIdx = hits[0].object.userData.stationIndex;
+            openDiagramLightbox(clickedIdx);
+          }
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        keysPressed[k] = true;
+
+        if (['w', 's', 'd'].includes(k) && !isFreeRoamMode) {
+          toggleControlMode();
+        }
+
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          if (!isFreeRoamMode) {
+            e.preventDefault();
+            nextStation();
+          }
+        } else if (e.key === 'ArrowLeft') {
+          if (!isFreeRoamMode) {
+            e.preventDefault();
+            prevStation();
+          }
+        } else if (k === 'a' && !e.ctrlKey && !e.metaKey) {
+          toggleAnosmiaView();
+        } else if (k === 'z') {
+          openDiagramLightbox(currentStation);
+        } else if (k === 'h') {
+          toggleHudVisibility();
+        } else if (e.key === 'Escape') {
+          closeDiagramLightbox();
+          toggleReferencesDrawer(false);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        keysPressed[e.key.toLowerCase()] = false;
+      });
+    }
+
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // =========================================================================
+    // 8. 60FPS THIRD-PERSON GAME LOOP (AVATAR LOCOMOTION & PROXIMITY LOGIC)
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      let isMoving = false;
+      const moveSpeed = 7.5 * dt;
+
+      if (isFreeRoamMode) {
+        const moveVec = new THREE.Vector3();
+        if (keysPressed['w'] || keysPressed['arrowup']) moveVec.z -= 1;
+        if (keysPressed['s'] || keysPressed['arrowdown']) moveVec.z += 1;
+        if (keysPressed['arrowleft']) moveVec.x -= 1;
+        if (keysPressed['d'] || keysPressed['arrowright']) moveVec.x += 1;
+
+        if (moveVec.lengthSq() > 0) {
+          moveVec.normalize().multiplyScalar(moveSpeed);
+          avatarPos.add(moveVec);
+          avatarGoal.copy(avatarPos);
+          avatarYaw = Math.atan2(moveVec.x, moveVec.z);
+          isMoving = true;
+
+          STATIONS.forEach((st, idx) => {
+            const d = Math.hypot(avatarPos.x - st.pos[0], avatarPos.z - st.pos[2]);
+            if (d < 2.2 && idx !== currentStation) {
+              selectStation(idx, false);
+            }
+          });
+        }
+      } else {
+        const toGoal = new THREE.Vector3().subVectors(avatarGoal, avatarPos);
+        toGoal.y = 0;
+        const dist = toGoal.length();
+        if (dist > 0.08) {
+          isMoving = true;
+          const step = Math.min(dist, 9.2 * dt);
+          toGoal.normalize();
+          avatarPos.addScaledVector(toGoal, step);
+          avatarYaw = Math.atan2(toGoal.x, toGoal.z);
+        } else {
+          const st = STATIONS[currentStation];
+          const lookScreenAngle = Math.atan2(st.screenOffset[0], st.screenOffset[2]);
+          avatarYaw += (lookScreenAngle - avatarYaw) * 0.08;
+        }
+      }
+
+      // Apply User Avatar Transform & Procedural Walking / Breathing Animation
+      avatarGroup.position.copy(avatarPos);
+      avatarGroup.rotation.y = avatarYaw;
+
+      if (isMoving) {
+        const stride = Math.sin(elapsed * 12) * 0.45;
+        leftLeg.rotation.x = stride;
+        rightLeg.rotation.x = -stride;
+        leftArm.rotation.x = -stride * 0.7;
+        rightArm.rotation.x = stride * 0.7;
+        avatarGroup.position.y = Math.abs(Math.sin(elapsed * 12)) * 0.06;
+      } else {
+        leftLeg.rotation.x *= 0.85;
+        rightLeg.rotation.x *= 0.85;
+        leftArm.rotation.x *= 0.85;
+        rightArm.rotation.x *= 0.85;
+        avatarGroup.position.y = Math.sin(elapsed * 2.2) * 0.025;
+      }
+
+      // Pulse User Avatar Aura Ring (Collapses when One-Gesture Stop is active)
+      if (avatarAuraRing) {
+        const s = apiStopped ? 0.45 : 1.0 + Math.sin(elapsed * 3) * 0.08;
+        avatarAuraRing.scale.set(s, s, 1);
+        avatarAuraRing.material.color.setHex(apiStopped ? 0x475569 : 0x00e5ff);
+        avatarAuraRing.material.opacity = apiStopped ? 0.25 : 0.65;
+      }
+
+      // Animate Avatar Alice & Evaluate 1.5m Co-Presence Proximity
+      if (aliceGroup) {
+        aliceGroup.position.y = Math.sin(elapsed * 2.0 + 1.2) * 0.025;
+        if (aliceBeacon) aliceBeacon.rotation.y = elapsed * 1.4;
+        if (aliceAuraRing) {
+          const as = apiStopped ? 0.25 : 1.0 + Math.sin(elapsed * 2.6) * 0.05;
+          aliceAuraRing.scale.set(as, as, 1);
+          aliceAuraRing.material.opacity = apiStopped ? 0.15 : 0.72;
+        }
+
+        const distToAlice = Math.hypot(avatarPos.x - alicePos.x, avatarPos.z - alicePos.z);
+        const coPresenceCard = document.getElementById('copresence-consent-card');
+        if (distToAlice <= 2.15 && (currentStation === 7 || currentStation === 8 || isFreeRoamMode)) {
+          coPresenceCard.classList.remove('hidden');
+        } else {
+          coPresenceCard.classList.add('hidden');
+        }
+      }
+
+      // Station 05 Interactive Light-Source Sphere Scaling & Pulse
+      if (ssoLocalizedSphere) {
+        ssoLocalizedSphere.rotation.y = elapsed * 0.35;
+        const targetScale = apiStopped ? 0.15 : ssoRadiusValue * (1.0 + Math.sin(elapsed * 2.4) * 0.05);
+        ssoLocalizedSphere.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.12);
+      }
+
+      // Station 06 Commercial Nudge Beacon Rotation
+      if (commercialNudgeBeacon) {
+        commercialNudgeBeacon.rotation.y = elapsed * 1.2;
+        commercialNudgeBeacon.rotation.x = Math.sin(elapsed * 1.5) * 0.3;
+      }
+
+      // Smooth Third-Person Camera Framing
+      const st = STATIONS[currentStation];
+      const baseOffset = new THREE.Vector3(0.4, 3.3, 6.8);
+      const cosT = Math.cos(userOrbit.theta);
+      const sinT = Math.sin(userOrbit.theta);
+      const rotatedOffset = new THREE.Vector3(
+        baseOffset.x * cosT - baseOffset.z * sinT,
+        baseOffset.y + userOrbit.phi * 4.5,
+        baseOffset.x * sinT + baseOffset.z * cosT
+      );
+
+      const desiredCamPos = avatarPos.clone().add(rotatedOffset);
+      const desiredLookAt = avatarPos.clone().add(new THREE.Vector3(st.screenOffset[0] * 0.48, 1.85, -1.6));
+
+      camPos.lerp(desiredCamPos, 0.075);
+      camLook.lerp(desiredLookAt, 0.09);
+      camera.position.copy(camPos);
+      camera.lookAt(camLook);
+
+      renderer.render(scene, camera);
+    }
+
+    // Boot Exhibition
+    window.addEventListener('DOMContentLoaded', () => {
+      initWorld();
+      selectStation(0, true);
+      animate();
+    });
+  </script>
+</body>
+</html>
