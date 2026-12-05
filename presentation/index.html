@@ -17,7 +17,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- QRious for crisp client-side dynamic QR Code generation -->
-  <!-- QRious removed: no QR code anywhere in the exhibition -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 
   <style>
     :root {
@@ -132,12 +132,12 @@
 
   <!-- TOP GAME / EXHIBITION HUD BAR -->
   <header class="fixed top-3.5 left-3.5 right-3.5 md:top-5 md:left-6 md:right-6 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-    <!-- Left Title & Controls Telemetry (No Presenter Name/Email) -->
+    <!-- Left Title & Avatar Telemetry -->
     <div class="hud-glass rounded-2xl px-3.5 py-2 flex items-center gap-3 pointer-events-auto">
       <div id="mode-indicator-dot" class="w-2.5 h-2.5 rounded-full bg-[#00e5ff] shadow-[0_0_10px_#00e5ff]"></div>
       <div>
         <div class="font-mono-code text-[11px] tracking-widest uppercase text-[#00e5ff]">
-          INVISIBLE BY DESIGN · UNESCO &amp; ENS-PSL · PANEL A1 · 10 DEC 2026
+          INVISIBLE BY DESIGN · UNESCO &amp; ENS-PSL 2026
         </div>
         <div class="text-[11px] text-slate-400 hidden sm:block">
           <span class="text-slate-200 font-medium">WASD / Arrows</span> Walk · <span class="text-slate-200 font-medium">Drag</span> Orbit · <span class="text-slate-200 font-medium">Click Screen / Z</span> Zoom · <span class="text-slate-200 font-medium">A</span> Anosmia Radar
@@ -375,7 +375,7 @@
       {
         id: 0,
         short: "01 · Title",
-        tag: "SLIDE 01 · UNESCO & ENS-PSL · PANEL A1 · 10 DEC 2026",
+        tag: "UNESCO & ENS-PSL · PANEL A1 · 10 DEC 2026",
         title: "Invisible by Design",
         subtitle: "Ethical Governance of AI-Mediated Digital Olfaction and the Limits of Consent in Immersive Environments",
         pos: [0, 0, 0],
@@ -384,172 +384,175 @@
         accent: 0x00e5ff,
         scentProfile: { Floral: 85, Woody: 45, Spicy: 20, Sweet: 65, Fresh: 70, label: "Rose_Bio_01 · Floral/Fresh" },
         bullets: [
-          "<strong>Exhibition Framing:</strong> Ethical governance of AI-mediated digital olfaction and the limits of consent in immersive environments [14].",
+          "<strong>Speaker:</strong> Dimitrios Panagiotakopoulos · Academic Fellow, Dept. of Graphic Design and Visual Communication, University of West Attica, Athens.",
           "<strong>Core Inquiry:</strong> When AI mediates spatial scent emission in virtual worlds, chemical perception bypasses visual notice and traditional click-wrap consent [14].",
-          "<strong>Controls:</strong> Click <em>Walk Next</em> or use <em>WASD / Arrows</em> to move through Slides 01–11. Press <em>A</em> for Anosmia View."
+          "<strong>Controls:</strong> Click <em>Walk Next</em> or use <em>WASD / Arrows</em> to explore the 11 stations. Press <em>A</em> for Anosmia View."
         ]
       },
       {
         id: 1,
-        short: "02 · Multisensory AI",
-        tag: "SLIDE 02 · MULTISENSORY & AI-BUILT WORLDS",
-        title: "The metaverse is becoming multisensory, and AI-built",
+        short: "02 · Context",
+        tag: "01 · MULTISENSORY PARADIGM SHIFT",
+        title: "The Metaverse is Becoming Multisensory, and AI-Built",
         pos: [8.0, 0, -9.5],
         screenOffset: [2.7, 2.35, -3.2],
         screenRotY: -0.28,
         accent: 0xa855f7,
         scentProfile: { Floral: 80, Woody: 65, Spicy: 30, Sweet: 50, Fresh: 75, label: "MetaScent Console · Multi-Scent" },
         bullets: [
-          "<strong>Five-Sense Horizon:</strong> Council of the EU (2022) expects all five senses in emerging virtual worlds, including olfaction [1].",
-          "<strong>AI-Built Spaces:</strong> Generative AI builds, populates, and personalises virtual environments dynamically [12][13].",
-          "<strong>Least Standardised Channel:</strong> Chemical senses / smell remains the least standardised channel to digitise due to molecular diffusion and hardware variation [3][14]."
+          "<strong>Multisensory Horizon:</strong> EU policy institutions anticipate full five-sense immersion—explicitly including olfactory sensors [1].",
+          "<strong>AI-Built Environments:</strong> Generative AI dynamically synthesises, populates, and personalises spatial environments in real time [12][13].",
+          "<strong>Chemical Senses Next:</strong> Olfaction remains the least standardised channel due to molecular diffusion physics and hardware dependency [3][14]."
         ]
       },
       {
         id: 2,
-        short: "03 · Two Sides",
-        tag: "SLIDE 03 · INPUT (RECOGNITION) VS. OUTPUT (DELIVERY)",
-        title: "Digital olfaction has two sides, and AI enters both",
+        short: "03 · Dual Scope",
+        tag: "02 · INPUT VS. OUTPUT ARCHITECTURE",
+        title: "Digital Olfaction Has Two Sides, and AI Enters Both",
         pos: [-8.0, 0, -19.0],
         screenOffset: [2.7, 2.35, -3.2],
         screenRotY: -0.22,
         accent: 0xff2e93,
         scentProfile: { Floral: 40, Woody: 70, Spicy: 55, Sweet: 35, Fresh: 90, label: "Actuated Emitter · Ozone/Wood" },
         bullets: [
-          "<strong>INPUT — Recognition:</strong> Electronic noses and models that detect and classify odours in ambient air [3].",
-          "<strong>OUTPUT (THIS TALK) — Delivery:</strong> Olfactory displays releasing scent into user space—governing timing, intensity, and placement; how AI designs and controls the experience [2][14].",
-          "<strong>Governance Focus:</strong> Delivery shapes involuntary sensory exposure and consent boundaries in real time [14]."
+          "<strong>Input (Recognition):</strong> Electronic noses and ML classifiers detect ambient volatile organic compounds and digitise odor signatures [3].",
+          "<strong>Output (Delivery — Focus):</strong> Actuated olfactory displays release scent into physical space, governing timing, intensity, and spatial placement [2].",
+          "<strong>Ethical Stake:</strong> Focus on delivery—how AI designs, times, and controls chemical exposure without legible user consent [14]."
         ]
       },
       {
         id: 3,
-        short: "04 · Four Layers",
-        tag: "SLIDE 04 · METASCENT ARCHITECTURE & AI ENTRY POINTS",
-        title: "AI can enter every layer between virtual action and physical scent",
+        short: "04 · Architecture",
+        tag: "03 · METASCENT FOUR-LAYER STACK",
+        title: "AI Enters Every Layer Between Virtual Action and Physical Scent",
         pos: [8.0, 0, -28.5],
         screenOffset: [2.7, 2.35, -3.2],
         screenRotY: -0.28,
         accent: 0x00e5ff,
         scentProfile: { Floral: 60, Woody: 60, Spicy: 40, Sweet: 55, Fresh: 80, label: "Stack L1–L4 · API Synchronized" },
         bullets: [
-          "<strong>Four-Layer Stack:</strong> UI Layer, Metaverse Environment Layer (MEL), Backend Infrastructure Layer (BIL — Scent DB, Scent Control API &amp; Network), and Digital Scent Device Layer [14].",
-          "<strong>1. Generate New Scent Designs &amp; Blends:</strong> Synthesises novel odor combinations at the UI / scent design tier [14].",
-          "<strong>2. Time When &amp; Where a Scent Fires:</strong> Triggers spatial &amp; temporal emission across MEL zones and events [14].",
-          "<strong>3. Personalise Intensity Per User &amp; 4. Infer Affective State:</strong> Adjusts dosing via BIL/API and infers user affect at the device/sensing tier [14]."
+          "<strong>L1 · User Interface (UI):</strong> Spatial visualisations, 3D manipulators, avatar scent parameters — <em>AI synthesises novel scent blends</em> [14].",
+          "<strong>L2 · Metaverse Environment (MEL):</strong> 3D objects, proximity &amp; action triggers — <em>AI times spatial scent release</em> [14].",
+          "<strong>L3 · Backend Integration (BIL):</strong> Scent Database &amp; Scent Control API — <em>AI personalises dosing per user</em> [14].",
+          "<strong>L4 · Digital Scent Device:</strong> Hardware controllers &amp; cartridges — <em>AI infers physiological/affective state</em> [14]."
         ]
       },
       {
         id: 4,
         short: "05 · Scent Object",
-        tag: "SLIDE 05 · TIMELINE EVENT VS. SPATIAL OBJECT",
-        title: "A scent object can carry rules. A timeline event cannot.",
+        tag: "04 · LIGHT-SOURCE & 3D VOLUME ONTOLOGY",
+        title: "A Scent Object Can Carry Rules. A Timeline Event Cannot.",
         pos: [-8.0, 0, -38.0],
         screenOffset: [2.7, 2.35, -3.2],
         screenRotY: -0.22,
         accent: 0xff2e93,
         scentProfile: { Floral: 95, Woody: 25, Spicy: 15, Sweet: 80, Fresh: 50, label: "SSO Core · Rose_Bio_01 (100%)" },
         bullets: [
-          "<strong>Timeline Event vs. Spatial Object:</strong> Moves from basic timeline events (<em>on, off, duration</em>) [2] to addressable, bounded, auditable spatial objects [14].",
-          "<strong>Chemical Identity &amp; Geometric Limits:</strong> Scent ID linked to cartridge; 3D position <code class='text-white'>(x, y, z)</code>, perception radius <code class='text-white'>(r)</code>, and spatial zone [14].",
-          "<strong>Behavioural Dynamics &amp; Authority (New):</strong> Diffusion and fade of intensity + auditable <em>trigger, reason, consent scope, and model</em> [14]."
+          "<strong>From Timeline to Object:</strong> Moves beyond linear <code class='text-[#00e5ff]'>on/off/duration</code> cues [2] to an auditable 3D <em>Light-Source Model</em> [14].",
+          "<strong>1. Chemical Identity &amp; 2. Geometric Bounds:</strong> Unique Scent ID (<code class='text-[#ff2e93]'>Rose_Bio_01</code>) with 3D coordinates <code class='text-white'>(x,y,z)</code> and perception radius <code class='text-white'>(r)</code>.",
+          "<strong>3. Behavioural Dynamics &amp; 4. Authority:</strong> Radial attenuation curve + auditable trigger source, stated reason, consent scope, and AI model [14]."
         ]
       },
       {
         id: 5,
-        short: "06 · Four Scent Types",
-        tag: "SLIDE 06 · PLACE-BOUND TO PERSON-BOUND SHIFT",
-        title: "Across the four scent types, the zone shifts from place to person",
+        short: "06 · 4 Scent Types",
+        tag: "05 · OLFACTORY EXPERIENCE TYPOLOGY",
+        title: "Across the Four Scent Types, the Zone Shifts from Place to Person",
         pos: [0, 0, -48.5],
         screenOffset: [2.8, 2.45, -3.4],
         screenRotY: -0.24,
         accent: 0xf59e0b,
         scentProfile: { Floral: 45, Woody: 50, Spicy: 92, Sweet: 75, Fresh: 30, label: "Navigation Cue · Roasted Coffee/Spice" },
         bullets: [
-          "<strong>1. Point of Interest (Place-Bound):</strong> Personalised or paid scent placement, often undisclosed to the user [14].",
-          "<strong>2. Navigation Cues:</strong> Model picks the destination—guidance becomes algorithmic steering [2][14].",
-          "<strong>3. Social Olfaction:</strong> Multi-party consent across co-present avatars and risk of faked scent identity [14].",
-          "<strong>4. Affective Zones (Person-Bound):</strong> Closed emotion loop—<em>sense, release, sense</em>—binding chemical output to inferred affect [14]."
+          "<strong>1. Point of Interest (Place-Bound):</strong> Paid or personalised commercial scent placement (spice stall), often undisclosed [14].",
+          "<strong>2. Navigation Cues:</strong> Scent trails guide movement; when AI selects the destination, guidance becomes algorithmic steering [2][14].",
+          "<strong>3. Social Olfaction:</strong> Multi-party consent within 1.5m co-presence radius and spoofed avatar olfactory identities [14].",
+          "<strong>4. Affective Zones (Person-Bound):</strong> Closed-loop biometric emotion modulation—sense affect, release scent, re-sense [14]."
         ]
       },
       {
         id: 6,
         short: "07 · Legal Gaps",
-        tag: "SLIDE 07 · REGULATORY COVERAGE & GAPS",
-        title: "Today's law reaches only part of the risk",
+        tag: "06 · EU AI ACT, GDPR & UNESCO MAPPING",
+        title: "Today's Law Reaches Only Part of the Risk",
         pos: [8.0, 0, -58.5],
         screenOffset: [2.7, 2.35, -3.2],
         screenRotY: -0.28,
         accent: 0xf43f5e,
-        scentProfile: { Floral: 20, Woody: 85, Spicy: 90, Sweet: 15, Fresh: 25, label: "Affective Zone · Regulatory Gap Audit" },
+        scentProfile: { Floral: 20, Woody: 85, Spicy: 90, Sweet: 15, Fresh: 25, label: "Affective Zone · Thermal/Smoke Alert" },
         bullets: [
-          "<strong>Point of Interest → GDPR (Profiling) [7][12]:</strong> Gap — paid, undisclosed scent has no specific rule.",
-          "<strong>Navigation Cues → AI Act 5(1)(a), 5(1)(b) [5]:</strong> Gap — no rule on who sets the destination.",
-          "<strong>Social Olfaction → GDPR (Others' Data) [7]:</strong> Gap — no rule on faked scent identities.",
-          "<strong>Affective Zones → AI Act 3(39), 50(3), 5(1)(a); UNESCO 2021 &amp; 2025 [5][6][8][9]:</strong> Gap — 5(1)(f) bans only work and education; high-risk rules from Dec 2027; outside work and education, AI Act asks for disclosure, not consent; scent as a “subliminal technique” is our argument, not settled law."
+          "<strong>Point of Interest (GDPR Art. 22):</strong> No specific disclosure rule for paid, undisclosed subliminal commercial scent placement [7][12].",
+          "<strong>Navigation Cues (AI Act Art. 5(1)(a),(b)):</strong> No clear accountability rule for destination steering via chemical attraction [5].",
+          "<strong>Social Olfaction (GDPR Arts. 4(14), 9):</strong> No legal rule against spoofed avatar scent identities across co-present users [7].",
+          "<strong>Affective Zones (AI Act Arts. 3(39), 50(3), 5(1)(f)):</strong> Emotion ban covers work/school only (Dec 2027 [6]); elsewhere disclosure ≠ consent [5][9][10]."
         ]
       },
       {
         id: 7,
-        short: "08 · Ethical Principles",
-        tag: "SLIDE 08 · VELASCO & OBRIST (2021) + UNESCO 2021 & 2025",
-        title: "Ethical principles already point to the design answer",
+        short: "08 · Ethical Laws",
+        tag: "07 · NORMATIVE & NEUROETHICAL FOUNDATIONS",
+        title: "Ethical Principles Already Point to the Design Answer",
         pos: [-8.0, 0, -68.0],
         screenOffset: [2.7, 2.35, -3.2],
         screenRotY: -0.22,
         accent: 0xa855f7,
         scentProfile: { Floral: 88, Woody: 35, Spicy: 20, Sweet: 65, Fresh: 85, label: "Avatar Alice · Bloom (Jasmine/Tea)" },
         bullets: [
-          "<strong>Beneficence:</strong> No subliminal exploitation of users [4][14].",
-          "<strong>Justice &amp; Active Role:</strong> Adapt to children, older users, and anosmia; user stays in control [14].",
-          "<strong>Transparency:</strong> User knows who controls the scene and which scents are released [4][8][14].",
-          "<strong>Normative Grounding:</strong> Velasco and Obrist's three laws (2021) [4] and UNESCO 2021 &amp; 2025 (human oversight, mental privacy, limits on nudging with neural data) [8][9][10][11]."
+          "<strong>Law of Beneficence:</strong> Prohibit subliminal emotional exploitation or covert manipulation through chemical cues [4].",
+          "<strong>Justice &amp; Active Role:</strong> Accommodate children, older adults, and users with anosmia; users remain active agents [14].",
+          "<strong>Radical Transparency:</strong> Disclose scene controller, chemical compounds released, and purpose [4][8].",
+          "<strong>Mental Privacy &amp; Cognitive Liberty:</strong> Shield involuntary physiological affect from closed-loop algorithmic nudging [9][11]."
         ]
       },
       {
         id: 8,
-        short: "09 · Three Layers",
-        tag: "SLIDE 09 · GUIDELINES & GUARDRAIL BELOW THE MODEL",
-        title: "Three layers of guidelines, with the guardrail below the model",
+        short: "09 · Guardrails",
+        tag: "08 · HARD GUARDRAILS BELOW THE MODEL",
+        title: "Three Layers of Guidelines, with the Guardrail Below the Model",
         pos: [8.0, 0, -77.5],
         screenOffset: [2.7, 2.35, -3.2],
         screenRotY: -0.28,
         accent: 0x10b981,
-        scentProfile: { Floral: 75, Woody: 40, Spicy: 20, Sweet: 55, Fresh: 90, label: "Scent Control API · Hard Envelope" },
+        scentProfile: { Floral: 75, Woody: 40, Spicy: 20, Sweet: 55, Fresh: 90, label: "Bounded Envelope · 30s Max Cutoff" },
         bullets: [
-          "<strong>Design:</strong> <em>Bounded</em> (volume, ceiling, time limit); <em>Legible</em> (source, reason, chemical profile shown); <em>Exitable</em> (one-gesture stop, revocable consent) [14].",
-          "<strong>Ethics:</strong> Affective inference off by default; warnings for culturally sensitive scents; profile diagrams for users with anosmia [14].",
-          "<strong>Policy:</strong> Treat inferred affect as sensitive data; shared olfactory icon set from standards bodies; sensory module in UNESCO's impact assessment [7][8][9][14].",
-          "<strong>Guardrail Below the Model:</strong> Limits live in the Scent Control API, below the AI model: it adapts inside the envelope and cannot rewrite it [14]."
+          "<strong>Layer 1 · Design (UI/UX):</strong> Bounded (30s emission ceiling), Legible (visual chemical radar), Exitable (One-Gesture Stop) [14].",
+          "<strong>Layer 2 · Ethical Defaults:</strong> Affective inference OFF by default, cultural/sacred scent warnings, visual profiles for anosmia [14].",
+          "<strong>Layer 3 · Policy Standards:</strong> Sensitive affect data classification, shared olfactory icon set, UNESCO impact assessment module [8][9][14].",
+          "<strong>Scent Control API:</strong> Hard limits reside below the AI model—AI adapts inside the envelope without rewriting bounds [14]."
         ]
       },
       {
         id: 9,
-        short: "10 · Two Asks",
-        tag: "SLIDE 10 · GOVERNANCE & STANDARDISATION ASKS",
-        title: "Two asks",
+        short: "10 · Empirical Data",
+        tag: "09 · EMPIRICAL FOUNDATION (N = 98 SURVEY)",
+        title: "Empirical Foundation & Design Traceability Matrix",
         pos: [-8.0, 0, -87.5],
         screenOffset: [2.7, 2.35, -3.2],
         screenRotY: -0.22,
         accent: 0x00e5ff,
-        scentProfile: { Floral: 65, Woody: 55, Spicy: 35, Sweet: 60, Fresh: 85, label: "Policy Asks · Affect & Visual Icons" },
+        scentProfile: { Floral: 65, Woody: 55, Spicy: 35, Sweet: 60, Fresh: 85, label: "User Autonomy · 82% Direct Control" },
         bullets: [
-          "<strong>Ask 1 — Sensitive Affective Data:</strong> Treat affective data inferred from sensory response as sensitive, whether or not it identifies a person [7][9][10].",
-          "<strong>Ask 2 — Shared Visual Language for Olfaction:</strong> Ask standards bodies for a shared visual language for olfaction, designed to include people with anosmia [14]."
+          "<strong>82.0% Direct Drag-and-Drop Spatial Control:</strong> Users strongly prefer direct spatial manipulation over opaque AI automation [14].",
+          "<strong>78.0% Event-Driven Activation:</strong> Discrete trigger boundaries preferred over continuous ambient chemical diffusion [14].",
+          "<strong>62.0% Minimalist Dark/Cool Palette &amp; 48.5% Glassmorphism HUD:</strong> Low-noise visual clarity preserves spatial awareness [14].",
+          "<strong>12.0% Trust in Automated AI Intensity:</strong> Confirms necessity of hard API bounds and One-Gesture Stop [14]."
         ]
       },
       {
         id: 10,
-        short: "11 · Liability & Refs",
-        tag: "SLIDE 11 · CLOSING QUESTION & HARVARD REFERENCES [1–14]",
-        title: "Who is liable when the smell is invisible?",
+        short: "11 · Policy Asks",
+        tag: "10 · RECOMMENDATIONS & LIABILITY QUESTION",
+        title: "Two Policy Asks & Final Question",
         pos: [0, 0, -97.5],
         screenOffset: [2.7, 2.35, -3.2],
         screenRotY: -0.24,
         accent: 0xff2e93,
-        scentProfile: { Floral: 70, Woody: 60, Spicy: 45, Sweet: 55, Fresh: 80, label: "Slide 11 · Liability & Bibliography" },
+        scentProfile: { Floral: 70, Woody: 60, Spicy: 45, Sweet: 55, Fresh: 80, label: "UNESCO Governance · Shared Icons" },
         bullets: [
-          "<strong>Closing Question:</strong> <em>“Who is liable when the smell is invisible?”</em> [14]",
-          "<strong>Complete Harvard References [1–14]:</strong> Listed in full below and available anytime via the <em>References (Harvard)</em> drawer."
+          "<strong>Ask 1 · Data Protection &amp; Mental Privacy:</strong> Treat affective data inferred from sensory and physiological responses as <em>sensitive biometric data</em>—whether or not it directly identifies a person [7][9][10].",
+          "<strong>Ask 2 · International Standardisation:</strong> Establish a shared visual language for digital olfaction (<em>“Unicode for scents”</em>) accessible to people with <em>anosmia</em> [14].",
+          "<strong>Closing Liability Provocation:</strong> <em>“Who is liable when the smell is invisible?”</em> [14]"
         ]
       }
     ];
@@ -1266,7 +1269,7 @@
           ctx.fillText('“Who is liable when the smell is invisible?”', 600, 540);
           ctx.fillStyle = '#00e5ff';
           ctx.font = '500 16px "JetBrains Mono", monospace';
-          ctx.fillText('UNESCO & ENS-PSL · Panel A1 · 10 December 2026', 600, 595);
+          ctx.fillText('Dimitrios Panagiotakopoulos · University of West Attica · UNESCO & ENS-PSL 2026', 600, 595);
           ctx.textAlign = 'left';
           break;
         }
@@ -1872,56 +1875,36 @@
       if (typeof QRious !== 'undefined') {
         new QRious({
           element: qrCanvas,
-    // FEATURE 4: COMPLETE HARVARD REFERENCES RENDERER (SLIDE 11 INLINE + DRAWER)
-    function buildHarvardReferencesHtml() {
-      return HARVARD_REFERENCES.map(r => `
-        <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[11px] text-slate-300 leading-relaxed">
-          <span class="font-mono-code text-[#00e5ff] font-bold mr-1.5">[${r.id}]</span>${r.text}
-        </div>
-      `).join('');
+          value: liveUrl,
+          size: 132,
+          background: '#ffffff',
+          foreground: '#07090e',
+          level: 'M'
+        });
+      }
     }
 
     // =========================================================================
     // 6. STATION NAVIGATION, INTERACTIVE CONTROLS & HUD RENDERING
     // =========================================================================
-      // Station 11: Full Harvard References List [1-14] directly in view (NO QR code)
-      if (st.id === 10) {
-        stationSpecificControls = `
-          <div class="mt-3 pt-3 border-t border-white/10">
-            <div class="flex items-center justify-between mb-2">
-              <span class="font-mono-code text-[10px] uppercase tracking-wider text-[#00e5ff] font-bold">
-                HARVARD REFERENCES [1–14]
-              </span>
-              <button onclick="toggleReferencesDrawer(true)" class="px-2 py-0.5 rounded bg-white/10 hover:bg-[#00e5ff]/20 font-mono-code text-[10px] text-[#00e5ff] transition cursor-pointer">
-                EXPAND DRAWER ↗
-              </button>
-            </div>
-            <div class="space-y-1.5 max-h-52 overflow-y-auto hud-scroll pr-1">
-              ${buildHarvardReferencesHtml()}
-            </div>
-          </div>
-        `;
-      }
+    function selectStation(idx, moveAvatar = true) {
+      if (idx < 0 || idx >= STATIONS.length) return;
+      currentStation = idx;
+      userOrbit = { theta: 0, phi: 0 };
 
-      container.innerHTML = `
-        <div class="animate-card">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="font-mono-code text-[11px] uppercase tracking-wider text-[#00e5ff]">${st.tag}</span>
-            <button onclick="openDiagramLightbox(${st.id})" class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-white/10 hover:bg-[#00e5ff]/25 text-slate-200 hover:text-[#00e5ff] transition cursor-pointer">
-              ZOOM DIAGRAM ↗
-            </button>
-          </div>
-          <h2 class="text-lg md:text-xl font-bold text-white leading-snug mb-2">
-            ${st.title}
-          </h2>
-          ${st.subtitle ? `<p class="text-xs text-slate-300 mb-2.5 leading-relaxed">${st.subtitle}</p>` : ''}
-          <ul class="space-y-1.5 text-xs text-slate-300 leading-relaxed">
-            ${st.bullets.map(b => `<li class="pl-3 border-l-2 border-[#00e5ff]/45">${b}</li>`).join('')}
-          </ul>
-          ${stationSpecificControls}
-        </div>
-      `;
-    }
+      const st = STATIONS[idx];
+      positionAvatarAliceForStation(idx);
+
+      if (moveAvatar) {
+        if (idx === 5) {
+          // Subtle subliminal pull toward commercial beacon in Navigation Cues station
+          avatarGoal.set(st.pos[0] + 0.35, 0, st.pos[2] + 0.45);
+        } else if (idx === 7 || idx === 8) {
+          // Bring avatar within 1.5m co-presence radius of Avatar Alice
+          avatarGoal.set(alicePos.x - 0.85, 0, alicePos.z + 0.45);
+        } else {
+          avatarGoal.set(st.pos[0] - 0.55, 0, st.pos[2] + 0.65);
+        }
       }
 
       stationPedestals.forEach((p, pIdx) => {
@@ -2140,7 +2123,11 @@
     function toggleReferencesDrawer(show) {
       const drawer = document.getElementById('references-drawer');
       if (show) {
-        document.getElementById('references-list').innerHTML = buildHarvardReferencesHtml();
+        document.getElementById('references-list').innerHTML = HARVARD_REFERENCES.map(r => `
+          <div class="p-3 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+            <span class="font-mono-code text-[#00e5ff] font-bold mr-2">[${r.id}]</span>${r.text}
+          </div>
+        `).join('');
         drawer.classList.remove('hidden');
         drawer.classList.add('flex');
       } else {
