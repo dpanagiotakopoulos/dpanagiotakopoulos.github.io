@@ -1,535 +1,1414 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Invisible by Design — Ethical Governance of AI-Mediated Digital Olfaction</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invisible by Design — Ethical Governance of AI-Mediated Digital Olfaction</title>
 
-<!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-<!-- Tailwind CSS -->
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config = {
-theme: {
-extend: {
-colors: {
-slateDark: '#1D2834',
-slateBase: '#293848',
-slateCard: '#22303E',
-alabaster: '#F8FAFC',
-chartreuse: '#D4E137',
-cyanPulse: '#38BDF8',
-},
-fontFamily: {
-sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-mono: ['"JetBrains Mono"', 'monospace'],
-},
-},
-},
-};
-</script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slateDark: '#1D2834',
+            slateBase: '#293848',
+            slateCard: '#22303E',
+            alabaster: '#F8FAFC',
+            chartreuse: '#D4E137',
+            cyanPulse: '#38BDF8',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
 
-<!-- Three.js r128 from CDN -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Three.js r128 from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-<style>
-{ box-sizing: border-box; }
-html, body {
-margin: 0;
-padding: 0;
-width: 100%;
-height: 100%;
-overflow: hidden;
-background-color: #1D2834;
-color: #F8FAFC;
-font-family: 'Plus Jakarta Sans', sans-serif;
--webkit-font-smoothing: antialiased;
-}
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1D2834;
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
 
-#webgl-container {
-position: fixed;
-inset: 0;
-z-index: 0;
-width: 100%;
-height: 100%;
-}
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+    }
 
-canvas {
-display: block;
-width: 100%;
-height: 100%;
-}
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
 
-/* Custom subtle scrollbars for dense academic slides */
-.custom-scroll::-webkit-scrollbar {
-width: 6px;
-height: 6px;
-}
-.custom-scroll::-webkit-scrollbar-track {
-background: rgba(29, 40, 52, 0.5);
-border-radius: 999px;
-}
-.custom-scroll::-webkit-scrollbar-thumb {
-background: rgba(212, 225, 55, 0.45);
-border-radius: 999px;
-}
+    /* Custom subtle scrollbars for dense academic slides */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(29, 40, 52, 0.5);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(212, 225, 55, 0.45);
+      border-radius: 999px;
+    }
 
-/* Glass brutalist panel styling */
-.brutalist-panel {
-background: rgba(29, 40, 52, 0.86);
-backdrop-filter: blur(18px);
--webkit-backdrop-filter: blur(18px);
-border: 1px solid rgba(248, 250, 252, 0.14);
-box-shadow: 0 24px 60px rgba(8, 13, 20, 0.65);
-transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
+    /* Glass brutalist panel styling */
+    .brutalist-panel {
+      background: rgba(29, 40, 52, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(248, 250, 252, 0.14);
+      box-shadow: 0 24px 60px rgba(8, 13, 20, 0.65);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-.full-slide-mode .brutalist-panel {
-background: rgba(29, 40, 52, 0.96);
-border-color: rgba(212, 225, 55, 0.25);
-}
+    .full-slide-mode .brutalist-panel {
+      background: rgba(29, 40, 52, 0.96);
+      border-color: rgba(212, 225, 55, 0.25);
+    }
 
-/* Bar fill animation */
-@keyframes growBar {
-from { width: 0%; }
-}
-.bar-animate {
-animation: growBar 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
+    /* Bar fill animation */
+    @keyframes growBar {
+      from { width: 0%; }
+    }
+    .bar-animate {
+      animation: growBar 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
 
-/* Subtle pulse for active neural/olfactory nodes */
-@keyframes nodePulse {
-0%, 100% { opacity: 0.75; transform: scale(1); }
-50% { opacity: 1; transform: scale(1.06); }
-}
-.node-pulse {
-animation: nodePulse 3s ease-in-out infinite;
-}
-</style>
+    /* Subtle pulse for active neural/olfactory nodes */
+    @keyframes nodePulse {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    .node-pulse {
+      animation: nodePulse 3s ease-in-out infinite;
+    }
+  </style>
 </head>
 <body class="select-none">
 
-<!-- 3D WebGL Metaverse Stage -->
-<div id="webgl-container" aria-label="3D Brutalist Concrete Metaverse Sanctuary"></div>
+  <!-- 3D WebGL Metaverse Stage -->
+  <div id="webgl-container" aria-label="3D Brutalist Concrete Metaverse Sanctuary"></div>
 
-<!-- Non-blocking Toast Message Box (Replaces alert) -->
-<div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
-<div id="toast-text" class="px-4 py-2 rounded-xl bg-slateDark/95 border border-chartreuse/60 text-alabaster text-xs font-mono shadow-2xl"></div>
-</div>
+  <!-- Non-blocking Toast Message Box (Replaces alert) -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-text" class="px-4 py-2 rounded-xl bg-slateDark/95 border border-chartreuse/60 text-alabaster text-xs font-mono shadow-2xl"></div>
+  </div>
 
-<!-- Top HUD Bar: Conference Title, Camera Presets, View Mode, Timer & Mic -->
-<header class="fixed top-0 left-0 right-0 z-30 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-<!-- Left Identity Pill -->
-<div class="pointer-events-auto flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-slateDark/85 backdrop-blur-md border border-white/10 shadow-lg">
-<span class="w-2.5 h-2.5 rounded-full bg-chartreuse shadow-[0_0_10px_#D4E137]"></span>
-<div>
-<div class="text-[10px] font-mono uppercase tracking-widest text-chartreuse">UNESCO & ENS-PSL · PANEL A1</div>
-<div class="text-xs sm:text-sm font-bold text-alabaster tracking-tight">Invisible by Design <span class="hidden md:inline font-normal text-slate-300">— AI-Mediated Digital Olfaction</span></div>
-</div>
-</div>
+  <!-- Top HUD Bar: Conference Title, Camera Presets, View Mode, Timer & Mic -->
+  <header class="fixed top-0 left-0 right-0 z-30 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Left Identity Pill -->
+    <div class="pointer-events-auto flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-slateDark/85 backdrop-blur-md border border-white/10 shadow-lg">
+      <span class="w-2.5 h-2.5 rounded-full bg-chartreuse shadow-[0_0_10px_#D4E137]"></span>
+      <div>
+        <div class="text-[10px] font-mono uppercase tracking-widest text-chartreuse">UNESCO & ENS-PSL · PANEL A1</div>
+        <div class="text-xs sm:text-sm font-bold text-alabaster tracking-tight">Invisible by Design <span class="hidden md:inline font-normal text-slate-300">— AI-Mediated Digital Olfaction</span></div>
+      </div>
+    </div>
 
-<!-- Center Camera Presets (Visible in 3D Stage Mode) -->
-<div id="camera-controls" class="pointer-events-auto hidden lg:flex items-center gap-1.5 p-1.5 rounded-2xl bg-slateDark/85 backdrop-blur-md border border-white/10 shadow-lg">
-<button data-cam="wide" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-mono transition bg-chartreuse text-slateDark font-semibold">Gallery Wide</button>
-<button data-cam="hologram" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-mono transition text-slate-300 hover:text-white hover:bg-white/10">Hologram Focus</button>
-<button data-cam="presenter" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-mono transition text-slate-300 hover:text-white hover:bg-white/10">Presenter</button>
-</div>
+    <!-- Center Camera Presets (Visible in 3D Stage Mode) -->
+    <div id="camera-controls" class="pointer-events-auto hidden lg:flex items-center gap-1.5 p-1.5 rounded-2xl bg-slateDark/85 backdrop-blur-md border border-white/10 shadow-lg">
+      <button data-cam="wide" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-mono transition bg-chartreuse text-slateDark font-semibold">Gallery Wide</button>
+      <button data-cam="hologram" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-mono transition text-slate-300 hover:text-white hover:bg-white/10">Hologram Focus</button>
+      <button data-cam="presenter" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-mono transition text-slate-300 hover:text-white hover:bg-white/10">Presenter</button>
+    </div>
 
-<!-- Right Controls: Mode Toggle, Speaker Notes, Timer, Mic -->
-<div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-<!-- 5-Minute Speaker Timer -->
-<button id="timer-btn" title="Start / Pause 5-Minute Conference Timer" class="px-3 py-2 rounded-xl bg-slateDark/85 backdrop-blur-md border border-white/10 hover:border-chartreuse/50 text-xs font-mono text-alabaster flex items-center gap-1.5 transition">
-<span id="timer-dot" class="w-2 h-2 rounded-full bg-cyanPulse"></span>
-<span id="timer-display">05:00</span>
-</button>
+    <!-- Right Controls: Mode Toggle, Speaker Notes, Timer, Mic -->
+    <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+      <!-- 5-Minute Speaker Timer -->
+      <button id="timer-btn" title="Start / Pause 5-Minute Conference Timer" class="px-3 py-2 rounded-xl bg-slateDark/85 backdrop-blur-md border border-white/10 hover:border-chartreuse/50 text-xs font-mono text-alabaster flex items-center gap-1.5 transition">
+        <span id="timer-dot" class="w-2 h-2 rounded-full bg-cyanPulse"></span>
+        <span id="timer-display">05:00</span>
+      </button>
 
-<!-- Live Microphone Voice Sync -->
-<button id="mic-btn" title="Toggle Live Microphone Lip & Gesture Sync" class="px-3 py-2 rounded-xl bg-slateDark/85 backdrop-blur-md border border-white/10 hover:border-cyanPulse/60 text-xs font-mono text-slate-200 flex items-center gap-1.5 transition">
-<svg class="w-3.5 h-3.5 text-cyanPulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-<path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
-</svg>
-<span class="hidden sm:inline" id="mic-label">Mic Sync</span>
-</button>
+      <!-- Live Microphone Voice Sync -->
+      <button id="mic-btn" title="Toggle Live Microphone Lip & Gesture Sync" class="px-3 py-2 rounded-xl bg-slateDark/85 backdrop-blur-md border border-white/10 hover:border-cyanPulse/60 text-xs font-mono text-slate-200 flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5 text-cyanPulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+        </svg>
+        <span class="hidden sm:inline" id="mic-label">Mic Sync</span>
+      </button>
 
-<!-- Speaker Notes Drawer Toggle -->
-<button id="notes-btn" title="Toggle Spoken Script Notes" class="px-3 py-2 rounded-xl bg-slateDark/85 backdrop-blur-md border border-white/10 hover:border-chartreuse/50 text-xs font-mono text-slate-200 transition">
-Notes
-</button>
+      <!-- Speaker Notes Drawer Toggle -->
+      <button id="notes-btn" title="Toggle Spoken Script Notes" class="px-3 py-2 rounded-xl bg-slateDark/85 backdrop-blur-md border border-white/10 hover:border-chartreuse/50 text-xs font-mono text-slate-200 transition">
+        Notes
+      </button>
 
-<!-- Stage Mode vs Full Slide Mode -->
-<button id="mode-btn" title="Switch between 3D Metaverse Stage & Full-Screen Slide Deck" class="px-3.5 py-2 rounded-xl bg-chartreuse text-slateDark font-bold text-xs font-mono shadow-lg hover:brightness-105 transition">
-Full Slide Mode
-</button>
-</div>
-</header>
+      <!-- Stage Mode vs Full Slide Mode -->
+      <button id="mode-btn" title="Switch between 3D Metaverse Stage & Full-Screen Slide Deck" class="px-3.5 py-2 rounded-xl bg-chartreuse text-slateDark font-bold text-xs font-mono shadow-lg hover:brightness-105 transition">
+        Full Slide Mode
+      </button>
+    </div>
+  </header>
 
-<!-- Main Presentation Card Container -->
-<main id="stage-wrapper" class="fixed inset-0 z-20 pointer-events-none flex items-center justify-end p-3 sm:p-6 pt-20 pb-24">
-<section id="slide-card" class="pointer-events-auto brutalist-panel rounded-3xl w-full lg:w-[58%] xl:w-[54%] max-h-full flex flex-col overflow-hidden">
-<!-- Slide Top Progress Accent -->
-<div class="w-full h-1 bg-white/10">
-<div id="slide-progress" class="h-full bg-chartreuse transition-all duration-500" style="width: 9.09%;"></div>
-</div>
+  <!-- Main Presentation Card Container -->
+  <main id="stage-wrapper" class="fixed inset-0 z-20 pointer-events-none flex items-center justify-end p-3 sm:p-6 pt-20 pb-24">
+    <section id="slide-card" class="pointer-events-auto brutalist-panel rounded-3xl w-full lg:w-[58%] xl:w-[54%] max-h-full flex flex-col overflow-hidden">
+      <!-- Slide Top Progress Accent -->
+      <div class="w-full h-1 bg-white/10">
+        <div id="slide-progress" class="h-full bg-chartreuse transition-all duration-500" style="width: 9.09%;"></div>
+      </div>
 
-<!-- Dynamic Slide Content Area -->
-<div id="slide-body" class="p-5 sm:p-8 overflow-y-auto custom-scroll flex-1 flex flex-col justify-between gap-5">
-<!-- Populated dynamically by JS -->
-</div>
-</section>
-</main>
+      <!-- Dynamic Slide Content Area -->
+      <div id="slide-body" class="p-5 sm:p-8 overflow-y-auto custom-scroll flex-1 flex flex-col justify-between gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+  </main>
 
-<!-- Speaker Notes Drawer -->
-<aside id="notes-drawer" class="fixed bottom-20 left-3 sm:left-6 z-30 w-[calc(100%-1.5rem)] sm:w-[440px] rounded-2xl bg-slateDark/95 backdrop-blur-xl border border-chartreuse/40 p-4 shadow-2xl hidden">
-<div class="flex items-center justify-between mb-2">
-<span class="text-[11px] font-mono uppercase tracking-wider text-chartreuse" id="notes-timing">SPOKEN SCRIPT · SLIDE 01 (0:00–0:25)</span>
-<button id="close-notes" class="text-slate-400 hover:text-white text-xs font-mono px-2 py-0.5 rounded-lg bg-white/5">Close ✕</button>
-</div>
-<p id="notes-content" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
-</aside>
+  <!-- Speaker Notes Drawer -->
+  <aside id="notes-drawer" class="fixed bottom-20 left-3 sm:left-6 z-30 w-[calc(100%-1.5rem)] sm:w-[440px] rounded-2xl bg-slateDark/95 backdrop-blur-xl border border-chartreuse/40 p-4 shadow-2xl hidden">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-[11px] font-mono uppercase tracking-wider text-chartreuse" id="notes-timing">SPOKEN SCRIPT · SLIDE 01 (0:00–0:25)</span>
+      <button id="close-notes" class="text-slate-400 hover:text-white text-xs font-mono px-2 py-0.5 rounded-lg bg-white/5">Close ✕</button>
+    </div>
+    <p id="notes-content" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+  </aside>
 
-<!-- Bottom Slide Switcher & Navigation Dock -->
-<footer class="fixed bottom-0 left-0 right-0 z-30 px-3 sm:px-6 py-3 flex items-center justify-between gap-2 pointer-events-none">
-<!-- Left Hint -->
-<div class="pointer-events-auto hidden md:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slateDark/85 backdrop-blur-md border border-white/10 text-[11px] font-mono text-slate-300">
-<span>Drag 3D Space to Orbit</span>
-<span class="text-white/25">|</span>
-<span>← / → Slides</span>
-</div>
+  <!-- Bottom Slide Switcher & Navigation Dock -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 px-3 sm:px-6 py-3 flex items-center justify-between gap-2 pointer-events-none">
+    <!-- Left Hint -->
+    <div class="pointer-events-auto hidden md:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slateDark/85 backdrop-blur-md border border-white/10 text-[11px] font-mono text-slate-300">
+      <span>Drag 3D Space to Orbit</span>
+      <span class="text-white/25">|</span>
+      <span>← / → Slides</span>
+    </div>
 
-<!-- Center Numbered Pills 01 - 11 -->
-<nav aria-label="Slide navigation" class="pointer-events-auto mx-auto flex items-center gap-1 p-1.5 rounded-2xl bg-slateDark/90 backdrop-blur-md border border-white/15 shadow-xl overflow-x-auto max-w-full">
-<button id="prev-btn" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Previous slide">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-</button>
-<div id="slide-pills" class="flex items-center gap-1"></div>
-<button id="next-btn" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Next slide">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-</button>
-</nav>
+    <!-- Center Numbered Pills 01 - 11 -->
+    <nav aria-label="Slide navigation" class="pointer-events-auto mx-auto flex items-center gap-1 p-1.5 rounded-2xl bg-slateDark/90 backdrop-blur-md border border-white/15 shadow-xl overflow-x-auto max-w-full">
+      <button id="prev-btn" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Previous slide">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div id="slide-pills" class="flex items-center gap-1"></div>
+      <button id="next-btn" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Next slide">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </nav>
 
-<!-- Right Slide Counter -->
-<div class="pointer-events-auto hidden sm:flex items-center px-3.5 py-2 rounded-2xl bg-slateDark/85 backdrop-blur-md border border-white/10 text-xs font-mono text-chartreuse font-semibold">
-<span id="slide-counter">01 / 11</span>
-</div>
-</footer>
+    <!-- Right Slide Counter -->
+    <div class="pointer-events-auto hidden sm:flex items-center px-3.5 py-2 rounded-2xl bg-slateDark/85 backdrop-blur-md border border-white/10 text-xs font-mono text-chartreuse font-semibold">
+      <span id="slide-counter">01 / 11</span>
+    </div>
+  </footer>
 
-<script>
-// =========================================================================
-// 1. SLIDE DECK DATA (100% Faithful to Uploaded PDF + Harvard Citations)
-// =========================================================================
-const SLIDES = [
-{
-num: '01',
-tag: 'ETHICAL GOVERNANCE & IMMERSIVE SYSTEMS',
-title: 'Invisible by Design',
-timing: '0:00–0:25 (25s)',
-notes: 'Good afternoon. When virtual environments speak to our eyes and ears, we can look away or mute the sound. When AI-mediated systems release scents directly into our physical breathing space, influence becomes invisible by design. Today I examine the ethical and regulatory limits of consent in digital olfaction.',
-hologramMode: 'cover',
-render: () => `
-<div class="my-auto space-y-6">
-<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-chartreuse/15 border border-chartreuse/40 text-chartreuse font-mono text-xs tracking-wider">
-<span>ETHICAL GOVERNANCE & IMMERSIVE SYSTEMS</span>
-</div>
-<h1 class="text-3xl sm:text-5xl font-extrabold text-alabaster tracking-tight leading-[1.08]">
-Invisible by Design
-</h1>
-<p class="text-base sm:text-xl text-slate-200 font-medium leading-relaxed max-w-2xl">
-Ethical Governance of AI-Mediated Digital Olfaction and Limits of Consent in Immersive Environments
-</p>
-<div class="pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-<div>
-<div class="text-base font-bold text-alabaster">Dimitrios Panagiotakopoulos</div>
-<div class="text-xs sm:text-sm text-slate-300">Dep. of Graphic Design & Visual Communication · University of West Attica</div>
-</div>
-<div class="px-3.5 py-2 rounded-xl bg-slateBase/90 border border-white/10 font-mono text-xs text-chartreuse">
-dpanagiotakopoulos@uniwa.gr
-</div>
-</div>
-</div>
-`
-},
-{
-num: '02',
-tag: '01 CONTEXT & POLICY HORIZON',
-title: 'AI-Built Metaverse & Multisensory Experiences',
-timing: '0:25–0:50 (25s)',
-notes: 'European policy institutions already anticipate full five-sense immersion in next-generation virtual worlds, while generative AI increasingly constructs and personalises these spaces in real time. Yet unlike vision or audio, the chemical channel of olfaction lacks universal encoding standards—and directly engages emotional memory.',
-hologramMode: 'pentagon',
-render: () => `
-<div class="space-y-5">
-<div>
-<div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">01 CONTEXT & POLICY HORIZON</div>
-<h2 class="text-2xl sm:text-3xl font-extrabold text-alabaster tracking-tight">AI-Built Metaverse & Multisensory Experiences</h2>
-</div>
+  <script>
+    // =========================================================================
+    // 1. SLIDE DECK DATA (100% Faithful to Uploaded PDF + Harvard Citations)
+    // =========================================================================
+    const SLIDES = [
+      {
+        num: '01',
+        tag: 'ETHICAL GOVERNANCE & IMMERSIVE SYSTEMS',
+        title: 'Invisible by Design',
+        timing: '0:00–0:25 (25s)',
+        notes: 'Good afternoon. When virtual environments speak to our eyes and ears, we can look away or mute the sound. When AI-mediated systems release scents directly into our physical breathing space, influence becomes invisible by design. Today I examine the ethical and regulatory limits of consent in digital olfaction.',
+        hologramMode: 'cover',
+        render: () => `
+          <div class="my-auto space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-chartreuse/15 border border-chartreuse/40 text-chartreuse font-mono text-xs tracking-wider">
+              <span>ETHICAL GOVERNANCE & IMMERSIVE SYSTEMS</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-alabaster tracking-tight leading-[1.08]">
+              Invisible by Design
+            </h1>
+            <p class="text-base sm:text-xl text-slate-200 font-medium leading-relaxed max-w-2xl">
+              Ethical Governance of AI-Mediated Digital Olfaction and Limits of Consent in Immersive Environments
+            </p>
+            <div class="pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-base font-bold text-alabaster">Dimitrios Panagiotakopoulos</div>
+                <div class="text-xs sm:text-sm text-slate-300">Dep. of Graphic Design & Visual Communication · University of West Attica</div>
+              </div>
+              <div class="px-3.5 py-2 rounded-xl bg-slateBase/90 border border-white/10 font-mono text-xs text-chartreuse">
+                dpanagiotakopoulos@uniwa.gr
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: '02',
+        tag: '01 CONTEXT & POLICY HORIZON',
+        title: 'AI-Built Metaverse & Multisensory Experiences',
+        timing: '0:25–0:50 (25s)',
+        notes: 'European policy institutions already anticipate full five-sense immersion in next-generation virtual worlds, while generative AI increasingly constructs and personalises these spaces in real time. Yet unlike vision or audio, the chemical channel of olfaction lacks universal encoding standards—and directly engages emotional memory.',
+        hologramMode: 'pentagon',
+        render: () => `
+          <div class="space-y-5">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">01 CONTEXT & POLICY HORIZON</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-alabaster tracking-tight">AI-Built Metaverse & Multisensory Experiences</h2>
+            </div>
 
-<div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-<!-- Five-Sense Pentagon SVG matching Slide 2 of PDF -->
-<div class="md:col-span-5 bg-slateBase/80 border border-white/10 rounded-2xl p-4 flex flex-col items-center justify-center">
-<svg viewBox="0 0 260 250" class="w-full max-w-[220px] h-auto">
-<!-- Pentagon Chartreuse Lines -->
-<polygon points="130,30 225,98 188,212 72,212 35,98" fill="rgba(212,225,55,0.06)" stroke="#D4E137" stroke-width="2" />
-<!-- Central Human Silhouette -->
-<circle cx="130" cy="82" r="12" fill="#F8FAFC" />
-<path d="M112,102 C112,97 148,97 148,102 L154,145 L144,146 L141,118 L139,192 L131,192 L130,152 L129,192 L121,192 L119,118 L116,146 L106,145 Z" fill="#F8FAFC" />
-<!-- Top: Vision -->
-<g transform="translate(130,30)">
-<circle r="18" fill="#1D2834" stroke="#F8FAFC" stroke-width="1.5" />
-<path d="M-10,0 Q0,-8 10,0 Q0,8 -10,0 Z" fill="none" stroke="#F8FAFC" stroke-width="1.5" />
-<circle r="3" fill="#F8FAFC" />
-</g>
-<!-- Right: Taste -->
-<g transform="translate(225,98)">
-<circle r="18" fill="#1D2834" stroke="#F8FAFC" stroke-width="1.5" />
-<path d="M-9,-3 L9,-3 Q9,7 0,7 Q-9,7 -9,-3 Z" fill="none" stroke="#F8FAFC" stroke-width="1.5" />
-<line x1="0" y1="-3" x2="0" y2="5" stroke="#F8FAFC" stroke-width="1.2" />
-</g>
-<!-- Bottom Right: Hearing -->
-<g transform="translate(188,212)">
-<circle r="18" fill="#1D2834" stroke="#F8FAFC" stroke-width="1.5" />
-<path d="M-3,-7 C4,-9 8,-3 5,3 C3,7 -1,8 -3,5" fill="none" stroke="#F8FAFC" stroke-width="1.5" stroke-linecap="round" />
-</g>
-<!-- Bottom Left: Touch -->
-<g transform="translate(72,212)">
-<circle r="18" fill="#1D2834" stroke="#F8FAFC" stroke-width="1.5" />
-<path d="M-5,4 C-5,-4 5,-4 5,4 M-8,2 C-8,-8 8,-8 8,2 M-2,6 L-2,1" fill="none" stroke="#F8FAFC" stroke-width="1.4" stroke-linecap="round" />
-</g>
-<!-- Left: Olfaction (Highlighted in Chartreuse) -->
-<g transform="translate(35,98)" class="node-pulse">
-<circle r="20" fill="#1D2834" stroke="#D4E137" stroke-width="2.5" />
-<path d="M-2,-8 L-2,3 L5,5 C6,6 5,8 2,8 L-4,7" fill="none" stroke="#D4E137" stroke-width="2" stroke-linecap="round" />
-</g>
-</svg>
-<span class="mt-2 font-mono text-[10px] text-chartreuse uppercase tracking-wider">5-Sense Integration · Olfaction Highlighted</span>
-</div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <!-- Five-Sense Pentagon SVG matching Slide 2 of PDF -->
+              <div class="md:col-span-5 bg-slateBase/80 border border-white/10 rounded-2xl p-4 flex flex-col items-center justify-center">
+                <svg viewBox="0 0 260 250" class="w-full max-w-[220px] h-auto">
+                  <!-- Pentagon Chartreuse Lines -->
+                  <polygon points="130,30 225,98 188,212 72,212 35,98" fill="rgba(212,225,55,0.06)" stroke="#D4E137" stroke-width="2" />
+                  <!-- Central Human Silhouette -->
+                  <circle cx="130" cy="82" r="12" fill="#F8FAFC" />
+                  <path d="M112,102 C112,97 148,97 148,102 L154,145 L144,146 L141,118 L139,192 L131,192 L130,152 L129,192 L121,192 L119,118 L116,146 L106,145 Z" fill="#F8FAFC" />
+                  <!-- Top: Vision -->
+                  <g transform="translate(130,30)">
+                    <circle r="18" fill="#1D2834" stroke="#F8FAFC" stroke-width="1.5" />
+                    <path d="M-10,0 Q0,-8 10,0 Q0,8 -10,0 Z" fill="none" stroke="#F8FAFC" stroke-width="1.5" />
+                    <circle r="3" fill="#F8FAFC" />
+                  </g>
+                  <!-- Right: Taste -->
+                  <g transform="translate(225,98)">
+                    <circle r="18" fill="#1D2834" stroke="#F8FAFC" stroke-width="1.5" />
+                    <path d="M-9,-3 L9,-3 Q9,7 0,7 Q-9,7 -9,-3 Z" fill="none" stroke="#F8FAFC" stroke-width="1.5" />
+                    <line x1="0" y1="-3" x2="0" y2="5" stroke="#F8FAFC" stroke-width="1.2" />
+                  </g>
+                  <!-- Bottom Right: Hearing -->
+                  <g transform="translate(188,212)">
+                    <circle r="18" fill="#1D2834" stroke="#F8FAFC" stroke-width="1.5" />
+                    <path d="M-3,-7 C4,-9 8,-3 5,3 C3,7 -1,8 -3,5" fill="none" stroke="#F8FAFC" stroke-width="1.5" stroke-linecap="round" />
+                  </g>
+                  <!-- Bottom Left: Touch -->
+                  <g transform="translate(72,212)">
+                    <circle r="18" fill="#1D2834" stroke="#F8FAFC" stroke-width="1.5" />
+                    <path d="M-5,4 C-5,-4 5,-4 5,4 M-8,2 C-8,-8 8,-8 8,2 M-2,6 L-2,1" fill="none" stroke="#F8FAFC" stroke-width="1.4" stroke-linecap="round" />
+                  </g>
+                  <!-- Left: Olfaction (Highlighted in Chartreuse) -->
+                  <g transform="translate(35,98)" class="node-pulse">
+                    <circle r="20" fill="#1D2834" stroke="#D4E137" stroke-width="2.5" />
+                    <path d="M-2,-8 L-2,3 L5,5 C6,6 5,8 2,8 L-4,7" fill="none" stroke="#D4E137" stroke-width="2" stroke-linecap="round" />
+                  </g>
+                </svg>
+                <span class="mt-2 font-mono text-[10px] text-chartreuse uppercase tracking-wider">5-Sense Integration · Olfaction Highlighted</span>
+              </div>
 
-<!-- 3 Policy & Technical Cards -->
-<div class="md:col-span-7 space-y-3">
-<div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10">
-<div class="text-sm font-bold text-alabaster mb-1">Five-Sense Policy Horizon</div>
-<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-EU institutions anticipate full five-sense immersion <span class="font-mono text-chartreuse text-xs">(Council of the EU, 2022)</span>.
-</p>
-</div>
-<div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10">
-<div class="text-sm font-bold text-alabaster mb-1">Generative World Synthesis</div>
-<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-AI systems dynamically populate and personalize spatial environments <span class="font-mono text-chartreuse text-xs">(Dwivedi et al., 2022)</span>.
-</p>
-</div>
-<div class="p-4 rounded-2xl bg-slateBase/90 border border-chartreuse/40">
-<div class="text-sm font-bold text-chartreuse mb-1">Unstandardized Chemical Channel</div>
-<p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-Olfaction lacks universal encoding standards <span class="font-mono text-chartreuse text-xs">(Kaye, 2004)</span>.
-</p>
-</div>
-</div>
-</div>
-</div>
-`
-},
-{
-num: '03',
-tag: '02 TECHNICAL MODALITIES',
-title: 'Digital Olfaction / AI',
-timing: '0:50–1:10 (20s)',
-notes: 'Digital olfaction divides into two channels: input recognition via electronic noses, and output delivery via chemical diffusers or electrical stimulation. Our governance focus is squarely on the output channel—where AI governs timing, dosing intensity, and spatial release.',
-hologramMode: 'modalities',
-render: () => `
-<div class="space-y-5">
-<div>
-<div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">02 TECHNICAL MODALITIES</div>
-<h2 class="text-2xl sm:text-3xl font-extrabold text-alabaster tracking-tight">Digital Olfaction / AI</h2>
-</div>
+              <!-- 3 Policy & Technical Cards -->
+              <div class="md:col-span-7 space-y-3">
+                <div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10">
+                  <div class="text-sm font-bold text-alabaster mb-1">Five-Sense Policy Horizon</div>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    EU institutions anticipate full five-sense immersion <span class="font-mono text-chartreuse text-xs">(Council of the EU, 2022)</span>.
+                  </p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10">
+                  <div class="text-sm font-bold text-alabaster mb-1">Generative World Synthesis</div>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    AI systems dynamically populate and personalize spatial environments <span class="font-mono text-chartreuse text-xs">(Dwivedi et al., 2022)</span>.
+                  </p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slateBase/90 border border-chartreuse/40">
+                  <div class="text-sm font-bold text-chartreuse mb-1">Unstandardized Chemical Channel</div>
+                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    Olfaction lacks universal encoding standards <span class="font-mono text-chartreuse text-xs">(Kaye, 2004)</span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: '03',
+        tag: '02 TECHNICAL MODALITIES',
+        title: 'Digital Olfaction / AI',
+        timing: '0:50–1:10 (20s)',
+        notes: 'Digital olfaction divides into two channels: input recognition via electronic noses, and output delivery via chemical diffusers or electrical stimulation. Our governance focus is squarely on the output channel—where AI governs timing, dosing intensity, and spatial release.',
+        hologramMode: 'modalities',
+        render: () => `
+          <div class="space-y-5">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">02 TECHNICAL MODALITIES</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-alabaster tracking-tight">Digital Olfaction / AI</h2>
+            </div>
 
-<!-- Hardware Visual Strip matching Slide 3 -->
-<div class="grid grid-cols-3 gap-3">
-<div class="rounded-2xl bg-slateBase/80 border border-white/10 p-3 flex flex-col items-center text-center">
-<svg viewBox="0 0 100 70" class="w-20 h-14 mb-1.5">
-<rect x="22" y="22" width="56" height="38" rx="8" fill="#38BDF8" fill-opacity="0.25" stroke="#38BDF8" stroke-width="2"/>
-<rect x="42" y="8" width="16" height="14" rx="3" fill="#F8FAFC"/>
-<circle cx="50" cy="15" r="4" fill="#1D2834"/>
-<rect x="34" y="32" width="32" height="12" rx="2" fill="#1D2834"/>
-</svg>
-<span class="font-mono text-[10px] text-slate-300">E-Nose Sensor Array</span>
-</div>
-<div class="rounded-2xl bg-slateBase/80 border border-chartreuse/40 p-3 flex flex-col items-center text-center">
-<svg viewBox="0 0 100 70" class="w-20 h-14 mb-1.5">
-<rect x="16" y="16" width="26" height="44" rx="4" fill="#1D2834" stroke="#F8FAFC" stroke-width="2"/>
-<rect x="54" y="12" width="28" height="48" rx="5" fill="#1D2834" stroke="#D4E137" stroke-width="2"/>
-<circle cx="68" cy="34" r="9" fill="none" stroke="#D4E137" stroke-width="3" stroke-dasharray="14 6"/>
-</svg>
-<span class="font-mono text-[10px] text-chartreuse">Multi-Cartridge Emitter</span>
-</div>
-<div class="rounded-2xl bg-slateBase/80 border border-cyanPulse/40 p-3 flex flex-col items-center text-center">
-<svg viewBox="0 0 100 70" class="w-20 h-14 mb-1.5">
-<path d="M35,14 Q50,8 65,14 L60,44 Q50,50 40,44 Z" fill="none" stroke="#F8FAFC" stroke-width="2"/>
-<path d="M41,44 C41,56 59,56 59,44" fill="none" stroke="#D4E137" stroke-width="2.5"/>
-<polygon points="70,18 63,30 69,30 64,42 76,28 69,28" fill="#D4E137"/>
-</svg>
-<span class="font-mono text-[10px] text-cyanPulse">Electrical Nasal Interface</span>
-</div>
-</div>
+            <!-- Hardware Visual Strip matching Slide 3 -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="rounded-2xl bg-slateBase/80 border border-white/10 p-3 flex flex-col items-center text-center">
+                <svg viewBox="0 0 100 70" class="w-20 h-14 mb-1.5">
+                  <rect x="22" y="22" width="56" height="38" rx="8" fill="#38BDF8" fill-opacity="0.25" stroke="#38BDF8" stroke-width="2"/>
+                  <rect x="42" y="8" width="16" height="14" rx="3" fill="#F8FAFC"/>
+                  <circle cx="50" cy="15" r="4" fill="#1D2834"/>
+                  <rect x="34" y="32" width="32" height="12" rx="2" fill="#1D2834"/>
+                </svg>
+                <span class="font-mono text-[10px] text-slate-300">E-Nose Sensor Array</span>
+              </div>
+              <div class="rounded-2xl bg-slateBase/80 border border-chartreuse/40 p-3 flex flex-col items-center text-center">
+                <svg viewBox="0 0 100 70" class="w-20 h-14 mb-1.5">
+                  <rect x="16" y="16" width="26" height="44" rx="4" fill="#1D2834" stroke="#F8FAFC" stroke-width="2"/>
+                  <rect x="54" y="12" width="28" height="48" rx="5" fill="#1D2834" stroke="#D4E137" stroke-width="2"/>
+                  <circle cx="68" cy="34" r="9" fill="none" stroke="#D4E137" stroke-width="3" stroke-dasharray="14 6"/>
+                </svg>
+                <span class="font-mono text-[10px] text-chartreuse">Multi-Cartridge Emitter</span>
+              </div>
+              <div class="rounded-2xl bg-slateBase/80 border border-cyanPulse/40 p-3 flex flex-col items-center text-center">
+                <svg viewBox="0 0 100 70" class="w-20 h-14 mb-1.5">
+                  <path d="M35,14 Q50,8 65,14 L60,44 Q50,50 40,44 Z" fill="none" stroke="#F8FAFC" stroke-width="2"/>
+                  <path d="M41,44 C41,56 59,56 59,44" fill="none" stroke="#D4E137" stroke-width="2.5"/>
+                  <polygon points="70,18 63,30 69,30 64,42 76,28 69,28" fill="#D4E137"/>
+                </svg>
+                <span class="font-mono text-[10px] text-cyanPulse">Electrical Nasal Interface</span>
+              </div>
+            </div>
 
-<!-- Input vs Output Cards -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-<div class="p-5 rounded-2xl bg-slateBase/80 border border-white/10 space-y-2">
-<span class="inline-block px-2.5 py-1 rounded-lg bg-white/10 font-mono text-[11px] text-slate-300">INPUT CHANNEL</span>
-<h3 class="text-lg font-bold text-alabaster">Odor Recognition</h3>
-<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-Electronic noses classify volatile chemical signatures <span class="font-mono text-chartreuse text-xs">(Zhao et al., 2024)</span>.
-</p>
-</div>
+            <!-- Input vs Output Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-slateBase/80 border border-white/10 space-y-2">
+                <span class="inline-block px-2.5 py-1 rounded-lg bg-white/10 font-mono text-[11px] text-slate-300">INPUT CHANNEL</span>
+                <h3 class="text-lg font-bold text-alabaster">Odor Recognition</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Electronic noses classify volatile chemical signatures <span class="font-mono text-chartreuse text-xs">(Zhao et al., 2024)</span>.
+                </p>
+              </div>
 
-<div class="p-5 rounded-2xl bg-slateBase/95 border-2 border-chartreuse space-y-2 shadow-[0_0_25px_rgba(212,225,55,0.12)]">
-<div class="flex items-center justify-between gap-2">
-<span class="inline-block px-2.5 py-1 rounded-lg bg-chartreuse text-slateDark font-mono font-bold text-[11px]">OUTPUT CHANNEL FOCUS</span>
-<span class="font-mono text-[11px] text-cyanPulse">Chemical & Electrical</span>
-</div>
-<h3 class="text-lg font-bold text-alabaster">Scent Delivery</h3>
-<p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-AI controls timing, intensity, spatial release, and electrical olfactory stimulation <span class="font-mono text-chartreuse text-xs">(Maggioni et al., 2019)</span>.
-</p>
-</div>
-</div>
-</div>
-`
-},
-{
-num: '04',
-tag: '03 SYSTEM ARCHITECTURE',
-title: 'AI Enters Every Layer of Scented Metaverse Experience',
-timing: '1:10–1:45 (35s)',
-notes: 'Drawing on the MetaScent four-layer architecture, AI can intervene at every boundary between virtual interaction and physical release: synthesizing blends at the UI layer, timing spatial triggers in the environment layer, personalizing dosing in the backend API, and inferring user affect at the device interface.',
-hologramMode: 'layers',
-render: () => `
-<div class="space-y-4">
-<div>
-<div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">03 SYSTEM ARCHITECTURE</div>
-<h2 class="text-xl sm:text-3xl font-extrabold text-alabaster tracking-tight">AI Enters Every Layer of Scented Metaverse Experience</h2>
-</div>
+              <div class="p-5 rounded-2xl bg-slateBase/95 border-2 border-chartreuse space-y-2 shadow-[0_0_25px_rgba(212,225,55,0.12)]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-block px-2.5 py-1 rounded-lg bg-chartreuse text-slateDark font-mono font-bold text-[11px]">OUTPUT CHANNEL FOCUS</span>
+                  <span class="font-mono text-[11px] text-cyanPulse">Chemical & Electrical</span>
+                </div>
+                <h3 class="text-lg font-bold text-alabaster">Scent Delivery</h3>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  AI controls timing, intensity, spatial release, and electrical olfactory stimulation <span class="font-mono text-chartreuse text-xs">(Maggioni et al., 2019)</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: '04',
+        tag: '03 SYSTEM ARCHITECTURE',
+        title: 'AI Enters Every Layer of Scented Metaverse Experience',
+        timing: '1:10–1:45 (35s)',
+        notes: 'Drawing on the MetaScent four-layer architecture, AI can intervene at every boundary between virtual interaction and physical release: synthesizing blends at the UI layer, timing spatial triggers in the environment layer, personalizing dosing in the backend API, and inferring user affect at the device interface.',
+        hologramMode: 'layers',
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">03 SYSTEM ARCHITECTURE</div>
+              <h2 class="text-xl sm:text-3xl font-extrabold text-alabaster tracking-tight">AI Enters Every Layer of Scented Metaverse Experience</h2>
+            </div>
 
-<div class="space-y-2.5">
-${[
-{ code: 'L1', name: 'User Interface Layer (UI)', desc: 'Visualizations, 3D manipulators, avatar scent controls', ai: 'AI: Synthesizes blends' },
-{ code: 'L2', name: 'Metaverse Environment Layer (MEL)', desc: '3D spatial objects, proximity triggers, zone events', ai: 'AI: Times spatial release' },
-{ code: 'L3', name: 'Backend Integration Layer (BIL)', desc: 'Scent database, Scent Control API, low-latency sync', ai: 'AI: Personalizes dosing' },
-{ code: 'L4', name: 'Digital Olfactory Device Layer', desc: 'Hardware controllers, scent emitters, physical release', ai: 'AI: Infers user affect' },
-].map((layer, idx) => `
-<div class="p-3.5 rounded-2xl bg-slateBase/90 border border-white/10 hover:border-chartreuse/50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-<div class="flex items-start gap-3">
-<span class="px-2.5 py-1 rounded-xl bg-slateDark border border-chartreuse/40 font-mono text-xs font-bold text-chartreuse shrink-0">${layer.code}</span>
-<div>
-<div class="text-sm font-bold text-alabaster">${layer.name}</div>
-<div class="text-xs text-slate-300">${layer.desc}</div>
-</div>
-</div>
-<div class="px-3 py-1.5 rounded-xl bg-chartreuse/15 border border-chartreuse/50 font-mono text-xs font-semibold text-chartreuse shrink-0 self-start sm:self-center">
-${layer.ai}
-</div>
-</div>
-`).join('')}
-</div>
+            <div class="space-y-2.5">
+              ${[
+                { code: 'L1', name: 'User Interface Layer (UI)', desc: 'Visualizations, 3D manipulators, avatar scent controls', ai: 'AI: Synthesizes blends' },
+                { code: 'L2', name: 'Metaverse Environment Layer (MEL)', desc: '3D spatial objects, proximity triggers, zone events', ai: 'AI: Times spatial release' },
+                { code: 'L3', name: 'Backend Integration Layer (BIL)', desc: 'Scent database, Scent Control API, low-latency sync', ai: 'AI: Personalizes dosing' },
+                { code: 'L4', name: 'Digital Olfactory Device Layer', desc: 'Hardware controllers, scent emitters, physical release', ai: 'AI: Infers user affect' },
+              ].map((layer, idx) => `
+                <div class="p-3.5 rounded-2xl bg-slateBase/90 border border-white/10 hover:border-chartreuse/50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <span class="px-2.5 py-1 rounded-xl bg-slateDark border border-chartreuse/40 font-mono text-xs font-bold text-chartreuse shrink-0">${layer.code}</span>
+                    <div>
+                      <div class="text-sm font-bold text-alabaster">${layer.name}</div>
+                      <div class="text-xs text-slate-300">${layer.desc}</div>
+                    </div>
+                  </div>
+                  <div class="px-3 py-1.5 rounded-xl bg-chartreuse/15 border border-chartreuse/50 font-mono text-xs font-semibold text-chartreuse shrink-0 self-start sm:self-center">
+                    ${layer.ai}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
 
-<div class="pt-2 font-mono text-xs text-slate-400">
-Source: Adapted from MetaScent Four-Layer Architecture <span class="text-chartreuse">(Panagiotakopoulos, 2026)</span>.
-</div>
-</div>
-`
-},
-{
-num: '05',
-tag: '05 EMPIRICAL VALIDATION',
-title: 'Users Demand Autonomy Over Automated Scenting',
-timing: '1:45–2:15 (30s)',
-notes: 'Our empirical user requirements study with 98 participants reveals a striking autonomy gap: 82% demand direct drag-and-drop spatial control and 78% prefer event-triggered activation over continuous scenting, while only 12% trust fully automated AI intensity.',
-hologramMode: 'empirical',
-render: () => `
-<div class="space-y-5">
-<div>
-<div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">05 EMPIRICAL VALIDATION</div>
-<h2 class="text-2xl sm:text-3xl font-extrabold text-alabaster tracking-tight">Users Demand Autonomy Over Automated Scenting</h2>
-</div>
+            <div class="pt-2 font-mono text-xs text-slate-400">
+              Source: Adapted from MetaScent Four-Layer Architecture <span class="text-chartreuse">(Panagiotakopoulos, 2026)</span>.
+            </div>
+          </div>
+        `
+      },
+      {
+        num: '05',
+        tag: '05 EMPIRICAL VALIDATION',
+        title: 'Users Demand Autonomy Over Automated Scenting',
+        timing: '1:45–2:15 (30s)',
+        notes: 'Our empirical user requirements study with 98 participants reveals a striking autonomy gap: 82% demand direct drag-and-drop spatial control and 78% prefer event-triggered activation over continuous scenting, while only 12% trust fully automated AI intensity.',
+        hologramMode: 'empirical',
+        render: () => `
+          <div class="space-y-5">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">05 EMPIRICAL VALIDATION</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-alabaster tracking-tight">Users Demand Autonomy Over Automated Scenting</h2>
+            </div>
 
-<div class="space-y-4 bg-slateBase/75 border border-white/10 rounded-2xl p-5">
-${[
-{ label: 'Direct Drag-and-Drop Spatial Control', pct: 82.0, color: 'bg-chartreuse', text: 'text-chartreuse' },
-{ label: 'Event-Triggered Activation (vs. Continuous)', pct: 78.0, color: 'bg-chartreuse', text: 'text-chartreuse' },
-{ label: 'Subtle Ambient Visual Scent Trails', pct: 65.0, color: 'bg-cyanPulse', text: 'text-cyanPulse' },
-{ label: 'Trust in Fully Automated AI Intensity', pct: 12.0, color: 'bg-rose-400', text: 'text-rose-300' },
-].map(row => `
-<div class="space-y-1.5">
-<div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
-<span class="text-alabaster">${row.label}</span>
-<span class="font-mono font-bold ${row.text}">${row.pct.toFixed(1)}%</span>
-</div>
-<div class="w-full h-3.5 rounded-full bg-slateDark overflow-hidden border border-white/10">
-<div class="h-full ${row.color} rounded-full bar-animate" style="width: ${row.pct}%"></div>
-</div>
-</div>
-`).join('')}
-</div>
+            <div class="space-y-4 bg-slateBase/75 border border-white/10 rounded-2xl p-5">
+              ${[
+                { label: 'Direct Drag-and-Drop Spatial Control', pct: 82.0, color: 'bg-chartreuse', text: 'text-chartreuse' },
+                { label: 'Event-Triggered Activation (vs. Continuous)', pct: 78.0, color: 'bg-chartreuse', text: 'text-chartreuse' },
+                { label: 'Subtle Ambient Visual Scent Trails', pct: 65.0, color: 'bg-cyanPulse', text: 'text-cyanPulse' },
+                { label: 'Trust in Fully Automated AI Intensity', pct: 12.0, color: 'bg-rose-400', text: 'text-rose-300' },
+              ].map(row => `
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
+                    <span class="text-alabaster">${row.label}</span>
+                    <span class="font-mono font-bold ${row.text}">${row.pct.toFixed(1)}%</span>
+                  </div>
+                  <div class="w-full h-3.5 rounded-full bg-slateDark overflow-hidden border border-white/10">
+                    <div class="h-full ${row.color} rounded-full bar-animate" style="width: ${row.pct}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
 
-<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-<span class="font-mono text-xs text-slate-300">Source: Empirical user requirements study, <strong class="text-alabaster">n = 98</strong> <span class="text-chartreuse">(Panagiotakopoulos, 2026)</span>.</span>
-<span class="px-3 py-1 rounded-xl bg-rose-500/15 border border-rose-400/40 font-mono text-[11px] text-rose-200">70-pt Autonomy vs. Automation Gap</span>
-</div>
-</div>
-`
-},
-{
-num: '06',
-tag: '06 OLFACTORY TYPOLOGY',
-title: 'Risk Escalates From Place to Person',
-timing: '2:15–2:50 (35s)',
-notes: 'Across our four-part olfactory taxonomy, governance risk escalates as the scent zone shifts from place-bound to person-bound: from undisclosed commercial points of interest and algorithmic navigation steering, to spoofed avatar scent identities and closed-loop affective zones.',
-hologramMode: 'typology',
-render: () => `
-<div class="space-y-4">
-<div>
-<div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">06 OLFACTORY TYPOLOGY</div>
-<h2 class="text-2xl sm:text-3xl font-extrabold text-alabaster tracking-tight">Risk Escalates From Place to Person</h2>
-</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span class="font-mono text-xs text-slate-300">Source: Empirical user requirements study, <strong class="text-alabaster">n = 98</strong> <span class="text-chartreuse">(Panagiotakopoulos, 2026)</span>.</span>
+              <span class="px-3 py-1 rounded-xl bg-rose-500/15 border border-rose-400/40 font-mono text-[11px] text-rose-200">70-pt Autonomy vs. Automation Gap</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: '06',
+        tag: '06 OLFACTORY TYPOLOGY',
+        title: 'Risk Escalates From Place to Person',
+        timing: '2:15–2:50 (35s)',
+        notes: 'Across our four-part olfactory taxonomy, governance risk escalates as the scent zone shifts from place-bound to person-bound: from undisclosed commercial points of interest and algorithmic navigation steering, to spoofed avatar scent identities and closed-loop affective zones.',
+        hologramMode: 'typology',
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">06 OLFACTORY TYPOLOGY</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-alabaster tracking-tight">Risk Escalates From Place to Person</h2>
+            </div>
 
-<!-- Escalation Gradient Bar -->
-<div class="px-3.5 py-2 rounded-xl bg-slateDark border border-white/10 flex items-center justify-between font-mono text-[11px]">
-<span class="text-cyanPulse font-semibold">PLACE-BOUND</span>
-<div class="flex-1 mx-3 h-1.5 rounded-full bg-gradient-to-r from-cyanPulse via-chartreuse to-rose-400"></div>
-<span class="text-rose-300 font-semibold">PERSON-BOUND</span>
-</div>
+            <!-- Escalation Gradient Bar -->
+            <div class="px-3.5 py-2 rounded-xl bg-slateDark border border-white/10 flex items-center justify-between font-mono text-[11px]">
+              <span class="text-cyanPulse font-semibold">PLACE-BOUND</span>
+              <div class="flex-1 mx-3 h-1.5 rounded-full bg-gradient-to-r from-cyanPulse via-chartreuse to-rose-400"></div>
+              <span class="text-rose-300 font-semibold">PERSON-BOUND</span>
+            </div>
 
-<!-- 4 Typology Cards with Custom Isometric Vector Glyphs matching Slide 6 -->
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-<div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10 flex gap-3.5 items-start">
-<svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0 rounded-xl bg-black/60 p-1.5 border border-white/10">
-<polygon points="14,26 30,18 44,26 28,34" fill="none" stroke="#F8FAFC" stroke-width="1.8"/>
-<ellipse cx="32" cy="46" rx="18" ry="7" fill="none" stroke="#D4E137" stroke-width="1.5"/>
-<circle cx="32" cy="36" r="3.5" fill="#F8FAFC"/>
-</svg>
-<div>
-<div class="font-mono text-[10px] text-cyanPulse">01 PLACE-BOUND</div>
-<div class="text-sm font-bold text-alabaster">Point of Interest</div>
-<p class="text-xs text-slate-300 mt-0.5">Undisclosed commercial scent placement.</p>
-</div>
-</div>
+            <!-- 4 Typology Cards with Custom Isometric Vector Glyphs matching Slide 6 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10 flex gap-3.5 items-start">
+                <svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0 rounded-xl bg-black/60 p-1.5 border border-white/10">
+                  <polygon points="14,26 30,18 44,26 28,34" fill="none" stroke="#F8FAFC" stroke-width="1.8"/>
+                  <ellipse cx="32" cy="46" rx="18" ry="7" fill="none" stroke="#D4E137" stroke-width="1.5"/>
+                  <circle cx="32" cy="36" r="3.5" fill="#F8FAFC"/>
+                </svg>
+                <div>
+                  <div class="font-mono text-[10px] text-cyanPulse">01 PLACE-BOUND</div>
+                  <div class="text-sm font-bold text-alabaster">Point of Interest</div>
+                  <p class="text-xs text-slate-300 mt-0.5">Undisclosed commercial scent placement.</p>
+                </div>
+              </div>
 
-<div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10 flex gap-3.5 items-start">
-<svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0 rounded-xl bg-black/60 p-1.5 border border-white/10">
-<circle cx="16" cy="32" r="6" fill="none" stroke="#F8FAFC" stroke-width="1.8"/>
-<path d="M24,32 C34,20 26,46 44,36" fill="none" stroke="#D4E137" stroke-width="2" stroke-linecap="round"/>
-<polygon points="44,32 52,36 44,40" fill="#D4E137"/>
-</svg>
-<div>
-<div class="font-mono text-[10px] text-chartreuse">02 SPATIAL GUIDANCE</div>
-<div class="text-sm font-bold text-alabaster">Navigation Cues</div>
-<p class="text-xs text-slate-300 mt-0.5">Algorithmic steering toward destinations.</p>
-</div>
-</div>
+              <div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10 flex gap-3.5 items-start">
+                <svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0 rounded-xl bg-black/60 p-1.5 border border-white/10">
+                  <circle cx="16" cy="32" r="6" fill="none" stroke="#F8FAFC" stroke-width="1.8"/>
+                  <path d="M24,32 C34,20 26,46 44,36" fill="none" stroke="#D4E137" stroke-width="2" stroke-linecap="round"/>
+                  <polygon points="44,32 52,36 44,40" fill="#D4E137"/>
+                </svg>
+                <div>
+                  <div class="font-mono text-[10px] text-chartreuse">02 SPATIAL GUIDANCE</div>
+                  <div class="text-sm font-bold text-alabaster">Navigation Cues</div>
+                  <p class="text-xs text-slate-300 mt-0.5">Algorithmic steering toward destinations.</p>
+                </div>
+              </div>
 
-<div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10 flex gap-3.5 items-start">
-<svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0 rounded-xl bg-black/60 p-1.5 border border-white/10">
-<circle cx="32" cy="22" r="5" fill="none" stroke="#F8FAFC" stroke-width="1.8"/>
-<path d="M24,48 L26,30 L38,30 L40,48" fill="none" stroke="#
+              <div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10 flex gap-3.5 items-start">
+                <svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0 rounded-xl bg-black/60 p-1.5 border border-white/10">
+                  <circle cx="32" cy="22" r="5" fill="none" stroke="#F8FAFC" stroke-width="1.8"/>
+                  <path d="M24,48 L26,30 L38,30 L40,48" fill="none" stroke="#F8FAFC" stroke-width="1.8"/>
+                  <circle cx="32" cy="34" r="18" fill="none" stroke="#D4E137" stroke-width="1.5" stroke-dasharray="4 3"/>
+                </svg>
+                <div>
+                  <div class="font-mono text-[10px] text-amber-300">03 AVATAR IDENTITY</div>
+                  <div class="text-sm font-bold text-alabaster">Social Olfaction</div>
+                  <p class="text-xs text-slate-300 mt-0.5">Spoofed avatar olfactory identities.</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slateBase/90 border border-rose-400/40 flex gap-3.5 items-start">
+                <svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0 rounded-xl bg-black/60 p-1.5 border border-rose-400/30">
+                  <circle cx="22" cy="24" r="9" fill="none" stroke="#38BDF8" stroke-width="1.6"/>
+                  <circle cx="44" cy="24" r="9" fill="none" stroke="#FB7185" stroke-width="1.6"/>
+                  <path d="M16,44 Q32,34 48,44" fill="none" stroke="#D4E137" stroke-width="1.8"/>
+                </svg>
+                <div>
+                  <div class="font-mono text-[10px] text-rose-300">04 PERSON-BOUND</div>
+                  <div class="text-sm font-bold text-alabaster">Affective Zones</div>
+                  <p class="text-xs text-slate-300 mt-0.5">Closed-loop biometric emotion modulation.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="font-mono text-xs text-slate-400">
+              Source: Olfactory experience taxonomy <span class="text-chartreuse">(Panagiotakopoulos, 2026; Maggioni et al., 2020)</span>.
+            </div>
+          </div>
+        `
+      },
+      {
+        num: '07',
+        tag: '07 REGULATORY MAPPING',
+        title: 'Current Law Leaves Olfactory Gaps',
+        timing: '2:50–3:25 (35s)',
+        notes: 'Mapping these four types against existing European and international instruments reveals critical blind spots. While GDPR and the EU AI Act offer partial hooks—such as profiling rules, subliminal manipulation prohibitions, and emotion recognition bans in workplaces and schools—outside those contexts the law defaults to mere disclosure rather than prior consent.',
+        hologramMode: 'legal',
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">07 REGULATORY MAPPING</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-alabaster tracking-tight">Current Law Leaves Olfactory Gaps</h2>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-white/15 bg-slateBase/90">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-white/15 bg-slateDark/80 font-mono text-[11px] uppercase tracking-wider text-chartreuse">
+                    <th class="py-3 px-4">Experience Type</th>
+                    <th class="py-3 px-4">Legal Hook</th>
+                    <th class="py-3 px-4">Governance Blind Spot</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/10 text-xs sm:text-sm">
+                  <tr class="hover:bg-white/5 transition">
+                    <td class="py-3 px-4 font-bold text-alabaster">Point of Interest</td>
+                    <td class="py-3 px-4 font-mono text-xs text-cyanPulse">GDPR (profiling / Art. 5 & 22)</td>
+                    <td class="py-3 px-4 text-slate-300">No specific rule for undisclosed paid scents</td>
+                  </tr>
+                  <tr class="hover:bg-white/5 transition">
+                    <td class="py-3 px-4 font-bold text-alabaster">Navigation Cues</td>
+                    <td class="py-3 px-4 font-mono text-xs text-cyanPulse">AI Act Art. 5(1)(a)–(b)</td>
+                    <td class="py-3 px-4 text-slate-300">Unclear accountability for destination steering</td>
+                  </tr>
+                  <tr class="hover:bg-white/5 transition">
+                    <td class="py-3 px-4 font-bold text-alabaster">Social Olfaction</td>
+                    <td class="py-3 px-4 font-mono text-xs text-cyanPulse">GDPR (others' data / Art. 4(14) & 9)</td>
+                    <td class="py-3 px-4 text-slate-300">No ban on spoofed or faked scent identities</td>
+                  </tr>
+                  <tr class="bg-rose-500/10 hover:bg-rose-500/15 transition">
+                    <td class="py-3 px-4 font-bold text-rose-200">Affective Zones</td>
+                    <td class="py-3 px-4 font-mono text-xs text-chartreuse">AI Act Art. 3(39), 5(1)(f), 50(3); UNESCO (2025)</td>
+                    <td class="py-3 px-4 text-alabaster font-medium">Outside work/school: disclosure, not consent</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="font-mono text-[11px] text-slate-400 leading-relaxed">
+              Sources: <span class="text-slate-200">Regulation (EU) 2024/1689; Regulation (EU) 2016/679; UNESCO (2025); Magee, Ienca and Farahany (2024).</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: '08',
+        tag: '08 NORMATIVE FOUNDATIONS',
+        title: 'Three Ethical Laws Anchor Design',
+        timing: '3:25–3:50 (25s)',
+        notes: 'Normative principles already point toward the architectural answer. Velasco and Obrist’s three laws of multisensory experience—beneficence, justice, and transparency—combined with UNESCO’s 2025 neurotechnology principles require us to prohibit subliminal emotional manipulation, accommodate anosmia, and protect cognitive liberty.',
+        hologramMode: 'normative',
+        render: () => `
+          <div class="space-y-5">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">08 NORMATIVE FOUNDATIONS</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-alabaster tracking-tight">Three Ethical Laws Anchor Design</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+              <!-- Brutalist Light-Beam Architectural Card matching Slide 8 -->
+              <div class="md:col-span-4 rounded-2xl overflow-hidden border border-white/15 bg-gradient-to-br from-slate-700 via-slate-800 to-black p-4 flex flex-col justify-between relative min-h-[180px]">
+                <div class="absolute inset-0 opacity-40" style="background: linear-gradient(135deg, rgba(248,250,252,0.55) 0%, rgba(248,250,252,0.05) 45%, rgba(0,0,0,0.85) 100%);"></div>
+                <div class="relative z-10 font-mono text-[10px] uppercase tracking-widest text-chartreuse">ARCHITECTURAL ETHICS</div>
+                <div class="relative z-10 text-xs text-slate-200 leading-relaxed">
+                  Light reveals space; olfactory governance must make invisible chemical actuation legible and bounded.
+                </div>
+              </div>
+
+              <!-- Three Ethical Laws -->
+              <div class="md:col-span-8 space-y-3">
+                <div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10">
+                  <div class="text-sm font-bold text-chartreuse mb-1">Law of Beneficence</div>
+                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    Prohibit subliminal emotional manipulation <span class="font-mono text-chartreuse text-xs">(Velasco & Obrist, 2021)</span>.
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10">
+                  <div class="text-sm font-bold text-alabaster mb-1">Justice & Active Role</div>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Accommodate anosmia and age while keeping users active.
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slateBase/90 border border-cyanPulse/40">
+                  <div class="text-sm font-bold text-cyanPulse mb-1">Transparency & Mental Privacy</div>
+                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    Disclose scent origin and protect cognitive liberty <span class="font-mono text-chartreuse text-xs">(UNESCO, 2025)</span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: '09',
+        tag: '09 ARCHITECTURAL GUARDRAILS',
+        title: 'Hard Guardrails Live Below the AI Model',
+        timing: '3:50–4:30 (40s)',
+        notes: 'Crucially, hard guardrails must reside in the Scent Control API below the AI model—so AI can adapt within a bounded envelope without rewriting safety limits. We structure these across three layers: technical enforcement with instant allergy shutoff, ethical opt-in defaults, and policy standards.',
+        hologramMode: 'guardrails',
+        render: () => `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-0.5">09 ARCHITECTURAL GUARDRAILS</div>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-alabaster tracking-tight">Hard Guardrails Live Below the AI Model</h2>
+              </div>
+              <!-- Interactive Instant Allergy/Distress Shutoff Simulator -->
+              <button id="shutoff-btn" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-mono text-xs font-bold shadow-lg transition">
+                ⚡ Instant Shutoff Test
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <!-- Layer 01 -->
+              <div class="p-4 rounded-2xl bg-slateBase/95 border border-chartreuse/50 space-y-2.5">
+                <div class="font-mono text-[11px] font-bold text-chartreuse">LAYER 01 · AI TECHNICAL ENFORCEMENT</div>
+                <div class="text-xs text-slate-200 leading-relaxed">
+                  <strong class="text-alabaster">3D & Spatial Control:</strong> Real-time synthesis bounded across multi-user and remote space.
+                </div>
+                <div class="text-xs text-slate-200 leading-relaxed">
+                  <strong class="text-alabaster">Fatigue & Burst Limits:</strong> Enforces inter-burst intervals, ceilings, and electrical bounds.
+                </div>
+                <div class="text-xs text-slate-200 leading-relaxed">
+                  <strong class="text-alabaster">Visible & Stoppable:</strong> GUI displays chemical identity with instant allergy/distress shutoff.
+                </div>
+              </div>
+
+              <!-- Layer 02 -->
+              <div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10 space-y-2.5">
+                <div class="font-mono text-[11px] font-bold text-cyanPulse">LAYER 02 · ETHICAL DEFAULTS</div>
+                <div class="text-xs text-slate-200 leading-relaxed">
+                  <strong class="text-alabaster">Opt-in:</strong> Affective synthesis off by default.
+                </div>
+                <div class="text-xs text-slate-200 leading-relaxed">
+                  <strong class="text-alabaster">Cultural Mapping:</strong> Sacred and historical context tags.
+                </div>
+                <div class="text-xs text-slate-200 leading-relaxed">
+                  <strong class="text-alabaster">Inclusive:</strong> Visual anosmia profile charts.
+                </div>
+              </div>
+
+              <!-- Layer 03 -->
+              <div class="p-4 rounded-2xl bg-slateBase/90 border border-white/10 space-y-2.5">
+                <div class="font-mono text-[11px] font-bold text-amber-300">LAYER 03 · POLICY STANDARDS</div>
+                <div class="text-xs text-slate-200 leading-relaxed">
+                  <strong class="text-alabaster">Privacy:</strong> Sensitive affect and inner-world data.
+                </div>
+                <div class="text-xs text-slate-200 leading-relaxed">
+                  <strong class="text-alabaster">Unicode:</strong> Shared visual olfactory icons.
+                </div>
+                <div class="text-xs text-slate-200 leading-relaxed">
+                  <strong class="text-alabaster">Audits:</strong> UNESCO sensory impact module.
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slateDark border border-chartreuse/40 font-mono text-xs text-alabaster">
+              <span class="text-chartreuse font-bold">Note:</span> Limits reside in the Scent Control API; AI adapts within the envelope without rewriting bounds.
+            </div>
+          </div>
+        `
+      },
+      {
+        num: '10',
+        tag: '10 BIBLIOGRAPHY',
+        title: 'References',
+        timing: '4:30–4:40 (10s)',
+        notes: 'All normative, technical, and regulatory sources cited in this talk follow Harvard referencing standards.',
+        hologramMode: 'pentagon',
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">10 BIBLIOGRAPHY</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-alabaster tracking-tight">References</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+              <p><strong class="text-alabaster">Council of the European Union</strong> (2022) <em>The Metaverse in the context of the fight against terrorism</em>. ST 9292/22.</p>
+              <p><strong class="text-alabaster">Dwivedi, Y.K. et al.</strong> (2022) ‘Metaverse beyond the hype’, <em>Int. J. Information Management</em>, 66, 102542.</p>
+              <p><strong class="text-alabaster">European Parliament</strong> (2024) <em>Resolution of 17 January 2024 on virtual worlds</em>, 2023/2062(INI).</p>
+              <p><strong class="text-alabaster">Ienca, M. and Andorno, R.</strong> (2017) ‘Towards new human rights in the age of neuroscience’, <em>Life Sci. Soc. Policy</em>, 13, 5.</p>
+              <p><strong class="text-alabaster">Kaye, J.J.</strong> (2004) ‘Making scents: aromatic output for HCI’, <em>Interactions</em>, 11(1), pp. 48–61.</p>
+              <p><strong class="text-alabaster">Magee, P., Ienca, M. and Farahany, N.</strong> (2024) ‘Beyond neural data: cognitive biometrics and mental privacy’, <em>Neuron</em>, 112(18), pp. 3017–3028.</p>
+              <p><strong class="text-alabaster">Maggioni, E., Cobden, R. and Obrist, M.</strong> (2019) ‘OWidgets: a toolkit to enable smell-based experience design’, <em>IJHCS</em>, 130.</p>
+              <p><strong class="text-alabaster">Panagiotakopoulos, D., Cheirchanteri, G. and Tzortzi, S.</strong> (2025) ‘Participatory design for inclusive metaverse’, <em>Cumulus Johannesburg</em>.</p>
+              <p><strong class="text-alabaster">Regulation (EU) 2016/679</strong> (2016) <em>General Data Protection Regulation (GDPR)</em>, Official Journal L 119/1.</p>
+              <p><strong class="text-alabaster">Regulation (EU) 2024/1689</strong> (2024) <em>Artificial Intelligence Act (AI Act)</em>, Official Journal L.</p>
+              <p><strong class="text-alabaster">UNESCO</strong> (2021) <em>Recommendation on the Ethics of Artificial Intelligence</em>. Paris: UNESCO.</p>
+              <p><strong class="text-alabaster">UNESCO</strong> (2025) <em>Recommendation on the Ethics of Neurotechnology</em>. Adopted 12 November 2025.</p>
+              <p><strong class="text-alabaster">Velasco, C. and Obrist, M.</strong> (2021) ‘Multisensory experiences: a primer’, <em>Frontiers in Computer Science</em>, 3, 614524.</p>
+              <p><strong class="text-alabaster">Zallio, M. and Clarkson, P.J.</strong> (2023) ‘Metavethics’, in <em>The Future of Metaverse</em>. Cham: Springer, pp. 109–130.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: '11',
+        tag: 'TWO POLICY & STANDARDS ASKS',
+        title: 'Who Is Liable When the Smell Is Invisible?',
+        timing: '4:40–5:00 (20s)',
+        notes: 'To close, I leave this panel with two concrete policy and standards asks: first, classify inferred sensory affect as sensitive biometric data; second, standardize visual olfactory icons inclusive of anosmia. Because when an AI-mediated smell leaves no visible trace, we must ask: who is liable when the smell is invisible? Thank you.',
+        hologramMode: 'cover',
+        render: () => `
+          <div class="my-auto space-y-6">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-chartreuse mb-1">TWO POLICY & STANDARDS ASKS</div>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-alabaster tracking-tight leading-tight">
+                Who Is Liable When the Smell Is Invisible?
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-slateBase/95 border border-chartreuse/50 space-y-2">
+                <div class="font-mono text-xs font-bold text-chartreuse">01 DATA PROTECTION</div>
+                <p class="text-sm sm:text-base font-semibold text-alabaster leading-relaxed">
+                  Classify inferred sensory affect as sensitive biometric data.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slateBase/95 border border-cyanPulse/50 space-y-2">
+                <div class="font-mono text-xs font-bold text-cyanPulse">02 UNIVERSAL ACCESSIBILITY</div>
+                <p class="text-sm sm:text-base font-semibold text-alabaster leading-relaxed">
+                  Standardize visual olfactory icons inclusive of anosmia.
+                </p>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-alabaster">Dr. Dimitrios Panagiotakopoulos · <span class="font-normal text-slate-300">University of West Attica, Athens</span></span>
+              <span class="font-mono text-chartreuse">dpanagiotakopoulos@uniwa.gr</span>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // 2. UI STATE, NAVIGATION, TIMER & MICROPHONE AUDIO REACTIVITY
+    // =========================================================================
+    let currentSlide = 0;
+    let isFullSlideMode = false;
+    let timerRunning = false;
+    let timerSeconds = 300; // 5:00
+    let timerInterval = null;
+    let micActive = false;
+    let audioLevel = 0;
+    let audioContext = null;
+    let analyser = null;
+    let micStream = null;
+    let shutoffActive = false;
+
+    const slideBody = document.getElementById('slide-body');
+    const slideProgress = document.getElementById('slide-progress');
+    const slideCounter = document.getElementById('slide-counter');
+    const slidePills = document.getElementById('slide-pills');
+    const notesDrawer = document.getElementById('notes-drawer');
+    const notesTiming = document.getElementById('notes-timing');
+    const notesContent = document.getElementById('notes-content');
+    const toastBox = document.getElementById('toast-box');
+    const toastText = document.getElementById('toast-text');
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toastBox.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toastBox.classList.add('opacity-0'), 2800);
+    }
+
+    function buildSlidePills() {
+      slidePills.innerHTML = SLIDES.map((s, idx) => `
+        <button data-idx="${idx}" class="pill-btn px-2.5 py-1.5 rounded-xl font-mono text-xs transition ${idx === currentSlide ? 'bg-chartreuse text-slateDark font-bold' : 'text-slate-300 hover:bg-white/10'}">
+          ${s.num}
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => goToSlide(parseInt(btn.dataset.idx, 10)));
+      });
+    }
+
+    function goToSlide(idx) {
+      if (idx < 0) idx = 0;
+      if (idx >= SLIDES.length) idx = SLIDES.length - 1;
+      currentSlide = idx;
+
+      const slide = SLIDES[currentSlide];
+      slideBody.innerHTML = slide.render();
+      slideProgress.style.width = `${((currentSlide + 1) / SLIDES.length) * 100}%`;
+      slideCounter.textContent = `${slide.num} / 11`;
+      notesTiming.textContent = `SPOKEN SCRIPT · SLIDE ${slide.num} (${slide.timing})`;
+      notesContent.textContent = slide.notes;
+
+      document.querySelectorAll('.pill-btn').forEach((btn, i) => {
+        if (i === currentSlide) {
+          btn.className = 'pill-btn px-2.5 py-1.5 rounded-xl font-mono text-xs transition bg-chartreuse text-slateDark font-bold';
+        } else {
+          btn.className = 'pill-btn px-2.5 py-1.5 rounded-xl font-mono text-xs transition text-slate-300 hover:bg-white/10';
+        }
+      });
+
+      // Attach Slide 9 Instant Shutoff Test handler if present
+      const shutoffBtn = document.getElementById('shutoff-btn');
+      if (shutoffBtn) {
+        shutoffBtn.addEventListener('click', () => {
+          shutoffActive = !shutoffActive;
+          if (shutoffActive) {
+            shutoffBtn.textContent = '✓ Emitter Locked (0.00 ppm)';
+            shutoffBtn.className = 'px-3.5 py-2 rounded-xl bg-chartreuse text-slateDark font-mono text-xs font-bold shadow-lg transition';
+            showToast('Scent Control API: Instant Hardware Shutoff Enforced');
+          } else {
+            shutoffBtn.textContent = '⚡ Instant Shutoff Test';
+            shutoffBtn.className = 'px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-mono text-xs font-bold shadow-lg transition';
+            showToast('Scent Control API: Bounded Envelope Resumed');
+          }
+        });
+      }
+
+      if (window.updateHologramMode) {
+        window.updateHologramMode(slide.hologramMode);
+      }
+    }
+
+    document.getElementById('prev-btn').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('next-btn').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') goToSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') goToSlide(currentSlide - 1);
+    });
+
+    // Mode Switcher: 3D Stage Mode vs Full-Screen Slide Mode
+    const modeBtn = document.getElementById('mode-btn');
+    const stageWrapper = document.getElementById('stage-wrapper');
+    const slideCard = document.getElementById('slide-card');
+
+    modeBtn.addEventListener('click', () => {
+      isFullSlideMode = !isFullSlideMode;
+      if (isFullSlideMode) {
+        document.body.classList.add('full-slide-mode');
+        stageWrapper.classList.remove('justify-end');
+        stageWrapper.classList.add('justify-center');
+        slideCard.classList.remove('lg:w-[58%]', 'xl:w-[54%]');
+        slideCard.classList.add('max-w-5xl', 'w-full');
+        modeBtn.textContent = '3D Stage Mode';
+      } else {
+        document.body.classList.remove('full-slide-mode');
+        stageWrapper.classList.add('justify-end');
+        stageWrapper.classList.remove('justify-center');
+        slideCard.classList.add('lg:w-[58%]', 'xl:w-[54%]');
+        slideCard.classList.remove('max-w-5xl');
+        modeBtn.textContent = 'Full Slide Mode';
+      }
+    });
+
+    // Notes Drawer Toggle
+    document.getElementById('notes-btn').addEventListener('click', () => {
+      notesDrawer.classList.toggle('hidden');
+    });
+    document.getElementById('close-notes').addEventListener('click', () => {
+      notesDrawer.classList.add('hidden');
+    });
+
+    // 5-Minute Speaker Timer
+    const timerBtn = document.getElementById('timer-btn');
+    const timerDisplay = document.getElementById('timer-display');
+    const timerDot = document.getElementById('timer-dot');
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    timerBtn.addEventListener('click', () => {
+      timerRunning = !timerRunning;
+      if (timerRunning) {
+        timerDot.className = 'w-2 h-2 rounded-full bg-chartreuse animate-ping';
+        showToast('5-Minute Conference Timer Started');
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            timerDisplay.textContent = formatTime(timerSeconds);
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+          }
+        }, 1000);
+      } else {
+        clearInterval(timerInterval);
+        timerDot.className = 'w-2 h-2 rounded-full bg-cyanPulse';
+        showToast('Conference Timer Paused');
+      }
+    });
+
+    // Live Microphone Voice Sync (Web Audio API)
+    const micBtn = document.getElementById('mic-btn');
+    const micLabel = document.getElementById('mic-label');
+
+    micBtn.addEventListener('click', async () => {
+      if (!micActive) {
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          const source = audioContext.createMediaStreamSource(micStream);
+          analyser = audioContext.createAnalyser();
+          analyser.fftSize = 256;
+          source.connect(analyser);
+          micActive = true;
+          micBtn.classList.add('border-chartreuse', 'text-chartreuse');
+          micLabel.textContent = 'Live Voice';
+          showToast('Live Microphone Sync Active — Avatar & Plumes Reacting');
+        } catch (err) {
+          showToast('Microphone unavailable — Using simulated speech cadence');
+        }
+      } else {
+        micActive = false;
+        audioLevel = 0;
+        if (micStream) micStream.getTracks().forEach(t => t.stop());
+        if (audioContext) audioContext.close();
+        micBtn.classList.remove('border-chartreuse', 'text-chartreuse');
+        micLabel.textContent = 'Mic Sync';
+        showToast('Microphone Sync Stopped');
+      }
+    });
+
+    // =========================================================================
+    // 3. THREE.JS BRUTALIST CONCRETE SANCTUARY & SPATIAL SCENT METAVERSE
+    // =========================================================================
+    function initThreeScene() {
+      const container = document.getElementById('webgl-container');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1d2834);
+      scene.fog = new THREE.FogExp2(0x1d2834, 0.032);
+
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(-4.2, 2.5, 7.6);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
+      container.appendChild(renderer.domElement);
+
+      // Procedural Board-Formed Brutalist Concrete Texture (Canvas)
+      function createConcreteTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#3a4654';
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Horizontal board-formed concrete seams
+        for (let y = 0; y < 512; y += 32) {
+          ctx.fillStyle = y % 64 === 0 ? 'rgba(20, 28, 38, 0.28)' : 'rgba(248, 250, 252, 0.04)';
+          ctx.fillRect(0, y, 512, 2);
+        }
+        // Fine mineral grain
+        for (let i = 0; i < 9000; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          const alpha = Math.random() * 0.08;
+          ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(10,15,22,${alpha})`;
+          ctx.fillRect(x, y, 2, 2);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 3);
+        return tex;
+      }
+
+      const concreteTex = createConcreteTexture();
+      const concreteMat = new THREE.MeshStandardMaterial({
+        map: concreteTex,
+        bumpMap: concreteTex,
+        bumpScale: 0.03,
+        roughness: 0.82,
+        metalness: 0.08,
+      });
+
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x222f3d,
+        roughness: 0.35,
+        metalness: 0.25,
+      });
+
+      // Architectural Floor & Back Brutalist Concrete Walls (Slide 8 Aesthetic)
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(28, 12, 0.8), concreteMat);
+      backWall.position.set(0, 6, -6.5);
+      backWall.receiveShadow = true;
+      scene.add(backWall);
+
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 12, 24), concreteMat);
+      leftWall.position.set(-9.5, 6, 2);
+      leftWall.receiveShadow = true;
+      scene.add(leftWall);
+
+      // Monolithic Brutalist Concrete Pillars
+      const pillarPositions = [
+        [-5.2, 4.5, -3.5],
+        [-1.8, 4.5, -4.8],
+        [4.8, 4.5, -4.2],
+        [-6.5, 4.5, 1.8],
+      ];
+      pillarPositions.forEach(([x, y, z]) => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.35, 9, 1.35), concreteMat);
+        pillar.position.set(x, y, z);
+        pillar.castShadow = true;
+        pillar.receiveShadow = true;
+        scene.add(pillar);
+      });
+
+      // Dramatic Diagonal Sunlight Beam (Matching Slide 8 Concrete Light Shaft)
+      const ambientLight = new THREE.AmbientLight(0x8fa4bd, 0.45);
+      scene.add(ambientLight);
+
+      const sunLight = new THREE.DirectionalLight(0xfff8e7, 2.1);
+      sunLight.position.set(-7, 10, 4);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 1;
+      sunLight.shadow.camera.far = 30;
+      const d = 11;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.bias = -0.0005;
+      scene.add(sunLight);
+
+      // Volumetric Diagonal Light Shaft Mesh
+      const shaftGeo = new THREE.PlaneGeometry(7.5, 12);
+      const shaftMat = new THREE.MeshBasicMaterial({
+        color: 0xf8fafc,
+        transparent: true,
+        opacity: 0.055,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const lightShaft = new THREE.Mesh(shaftGeo, shaftMat);
+      lightShaft.position.set(-3.8, 4.6, -2.2);
+      lightShaft.rotation.y = 0.45;
+      lightShaft.rotation.z = -0.52;
+      scene.add(lightShaft);
+
+      // Rim Light in Cyan & Chartreuse
+      const rimCyan = new THREE.PointLight(0x38bdf8, 1.4, 14);
+      rimCyan.position.set(-2.5, 2.8, 1.5);
+      scene.add(rimCyan);
+
+      const rimLime = new THREE.PointLight(0xd4e137, 1.1, 12);
+      rimLime.position.set(-4.5, 1.6, -1.0);
+      scene.add(rimLime);
+
+      // =====================================================================
+      // Central Brutalist Plinth & Interactive 3D Spatial Scent Hologram
+      // =====================================================================
+      const stageGroup = new THREE.Group();
+      stageGroup.position.set(-2.6, 0, 0.4); // Positioned cleanly on left stage
+      scene.add(stageGroup);
+
+      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.6, 0.42, 32), concreteMat);
+      plinth.position.y = 0.21;
+      plinth.castShadow = true;
+      plinth.receiveShadow = true;
+      stageGroup.add(plinth);
+
+      const plinthRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.46, 0.025, 16, 64),
+        new THREE.MeshBasicMaterial({ color: 0xd4e137 })
+      );
+      plinthRing.rotation.x = Math.PI / 2;
+      plinthRing.position.y = 0.43;
+      stageGroup.add(plinthRing);
+
+      // Hologram Core Group
+      const holoGroup = new THREE.Group();
+      holoGroup.position.y = 1.85;
+      stageGroup.add(holoGroup);
+
+      // Sculptural Human Figure Wireframe inside Spatial Scent Volume
+      const figureMat = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 0.25,
+        roughness: 0.3,
+      });
+      const figureGroup = new THREE.Group();
+      const figHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), figureMat);
+      figHead.position.y = 0.62;
+      const figTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.56, 20), figureMat);
+      figTorso.position.y = 0.22;
+      const figLegs = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.62, 20), figureMat);
+      figLegs.position.y = -0.36;
+      figureGroup.add(figHead, figTorso, figLegs);
+      holoGroup.add(figureGroup);
+
+      // 3D Spatial Scent Volume Sphere (Light-Source Model)
+      const scentSphereMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.26,
+      });
+      const scentSphere = new THREE.Mesh(new THREE.IcosahedronGeometry(1.08, 2), scentSphereMat);
+      holoGroup.add(scentSphere);
+
+      // Five-Sense Chartreuse Pentagon Ring (Matching Slide 2)
+      const pentagonPoints = [];
+      for (let i = 0; i <= 5; i++) {
+        const a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+        pentagonPoints.push(new THREE.Vector3(Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0));
+      }
+      const pentagonGeo = new THREE.BufferGeometry().setFromPoints(pentagonPoints);
+      const pentagonLine = new THREE.Line(pentagonGeo, new THREE.LineBasicMaterial({ color: 0xd4e137 }));
+      holoGroup.add(pentagonLine);
+
+      // 4 Architecture / Guardrail Rings (Used on Slides 4 & 9)
+      const layerRings = [];
+      for (let i = 0; i < 4; i++) {
+        const r = new THREE.Mesh(
+          new THREE.TorusGeometry(0.85 + i * 0.12, 0.016, 12, 48),
+          new THREE.MeshBasicMaterial({ color: i === 2 ? 0xd4e137 : 0x38bdf8, transparent: true, opacity: 0.7 })
+        );
+        r.rotation.x = Math.PI / 2;
+        r.position.y = -0.5 + i * 0.35;
+        holoGroup.add(r);
+        layerRings.push(r);
+      }
+
+      // Dynamic Olfactory Particle Plumes (320 particles)
+      const particleCount = 320;
+      const pGeo = new THREE.BufferGeometry();
+      const pPositions = new Float32Array(particleCount * 3);
+      const pPhases = new Float32Array(particleCount);
+      for (let i = 0; i < particleCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const rad = 0.25 + Math.random() * 1.15;
+        pPositions[i * 3] = Math.cos(theta) * rad;
+        pPositions[i * 3 + 1] = (Math.random() - 0.5) * 1.6;
+        pPositions[i * 3 + 2] = Math.sin(theta) * rad;
+        pPhases[i] = Math.random() * Math.PI * 2;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+      const pMat = new THREE.PointsMaterial({
+        color: 0xd4e137,
+        size: 0.045,
+        transparent: true,
+        opacity: 0.85,
+      });
+      const scentParticles = new THREE.Points(pGeo, pMat);
+      holoGroup.add(scentParticles);
+
+      // =====================================================================
+      // 3D Presenter Avatar beside Podium (Natural Breathing & Voice Reactivity)
+      // =====================================================================
+      const presenterGroup = new THREE.Group();
+      presenterGroup.position.set(-4.35, 0, 0.85);
+      presenterGroup.rotation.y = 0.48;
+      scene.add(presenterGroup);
+
+      const suitMat = new THREE.MeshStandardMaterial({ color: 0x18222f, roughness: 0.65 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xd8a88c, roughness: 0.55 });
+      const accentTie = new THREE.MeshStandardMaterial({ color: 0xd4e137, roughness: 0.4 });
+
+      const legsMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.92, 16), suitMat);
+      legsMesh.position.y = 0.46;
+      legsMesh.castShadow = true;
+
+      const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.64, 16), suitMat);
+      torsoMesh.position.y = 1.22;
+      torsoMesh.castShadow = true;
+
+      const tieMesh = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32, 0.03), accentTie);
+      tieMesh.position.set(0, 1.28, 0.19);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 1.72;
+      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 20), skinMat);
+      headMesh.castShadow = true;
+      const jawMesh = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 0.09), skinMat);
+      jawMesh.position.set(0, -0.08, 0.09);
+      headGroup.add(headMesh, jawMesh);
+
+      const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.54, 12), suitMat);
+      rightArm.position.set(-0.27, 1.24, 0.08);
+      rightArm.rotation.z = 0.22;
+      rightArm.rotation.x = -0.35;
+
+      const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.54, 12), suitMat);
+      leftArm.position.set(0.27, 1.22, 0.04);
+      leftArm.rotation.z = -0.18;
+
+      presenterGroup.add(legsMesh, torsoMesh, tieMesh, headGroup, rightArm, leftArm);
+
+      // Hologram Mode Morphing Controller
+      window.updateHologramMode = (mode) => {
+        pentagonLine.visible = (mode === 'pentagon' || mode === 'cover');
+        scentSphere.visible = (mode !== 'layers');
+        layerRings.forEach((r, i) => {
+          r.visible = (mode === 'layers' || mode === 'guardrails' || mode === 'typology');
+          r.material.color.setHex(mode === 'guardrails' ? 0xd4e137 : (i % 2 === 0 ? 0x38bdf8 : 0xd4e137));
+        });
+        if (mode === 'legal' || mode === 'normative') {
+          pMat.color.setHex(0x38bdf8);
+        } else {
+          pMat.color.setHex(0xd4e137);
+        }
+      };
+      window.updateHologramMode('cover');
+
+      // Camera Presets & Mouse/Touch Orbit Controls
+      const camPresets = {
+        wide: { pos: new THREE.Vector3(-4.2, 2.5, 7.6), target: new THREE.Vector3(-1.4, 1.5, 0) },
+        hologram: { pos: new THREE.Vector3(-2.6, 2.1, 4.2), target: new THREE.Vector3(-2.6, 1.8, 0.4) },
+        presenter: { pos: new THREE.Vector3(-4.8, 1.85, 3.6), target: new THREE.Vector3(-3.8, 1.45, 0.7) },
+      };
+      let targetCamPos = camPresets.wide.pos.clone();
+      let targetLookAt = camPresets.wide.target.clone();
+      let currentLookAt = camPresets.wide.target.clone();
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = camPresets[btn.dataset.cam];
+          if (!preset) return;
+          targetCamPos.copy(preset.pos);
+          targetLookAt.copy(preset.target);
+          document.querySelectorAll('.cam-btn').forEach(b => {
+            b.className = 'cam-btn px-3 py-1.5 rounded-xl text-xs font-mono transition text-slate-300 hover:text-white hover:bg-white/10';
+          });
+          btn.className = 'cam-btn px-3 py-1.5 rounded-xl text-xs font-mono transition bg-chartreuse text-slateDark font-semibold';
+        });
+      });
+
+      // Interactive Pointer Drag Orbit
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+      container.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = (e.clientX - prevX) * 0.008;
+        const dy = (e.clientY - prevY) * 0.006;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        targetCamPos.x = Math.max(-7.5, Math.min(2.5, targetCamPos.x - dx * 3));
+        targetCamPos.y = Math.max(1.0, Math.min(5.2, targetCamPos.y + dy * 3));
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+
+      // Responsive Resize
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Animation Loop (Started on window.onload)
+      const clock = new THREE.Clock();
+      const dataArray = new Uint8Array(128);
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+
+        // Sample live microphone level if enabled
+        if (micActive && analyser) {
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < 32; i++) sum += dataArray[i];
+          audioLevel = Math.min(1, sum / (32 * 140));
+        } else {
+          audioLevel = 0;
+        }
+
+        // Smooth camera interpolation
+        camera.position.lerp(targetCamPos, 0.06);
+        currentLookAt.lerp(targetLookAt, 0.06);
+        camera.lookAt(currentLookAt);
+
+        // Hologram rotation & breathing
+        holoGroup.rotation.y = elapsed * 0.35;
+        scentSphere.rotation.x = elapsed * 0.22;
+        const pulseScale = shutoffActive ? 0.45 : (1 + Math.sin(elapsed * 2.2) * 0.04 + audioLevel * 0.14);
+        scentSphere.scale.setScalar(pulseScale);
+        pMat.opacity = shutoffActive ? 0.08 : 0.85;
+
+        // Animate Olfactory Particle Plumes
+        const posAttr = pGeo.attributes.position;
+        for (let i = 0; i < particleCount; i++) {
+          const speed = shutoffActive ? 0.001 : (0.008 + audioLevel * 0.02);
+          let y = posAttr.getY(i) + speed;
+          if (y > 0.85) y = -0.85;
+          posAttr.setY(i, y);
+        }
+        posAttr.needsUpdate = true;
+
+        // Presenter natural breathing, subtle hand gesture & lip reactivity
+        torsoMesh.scale.y = 1 + Math.sin(elapsed * 2.4) * 0.015;
+        headGroup.rotation.y = Math.sin(elapsed * 0.9) * 0.08;
+        jawMesh.position.y = -0.08 - (micActive ? audioLevel * 0.035 : Math.abs(Math.sin(elapsed * 5)) * 0.006);
+        rightArm.rotation.x = -0.35 + Math.sin(elapsed * 2.1) * 0.08 - audioLevel * 0.25;
+
+        renderer.render(scene, camera);
+      }
+
+      window.onload = function () {
+        animate();
+      };
+      // Fallback start in case DOM is already loaded
+      if (document.readyState === 'complete') {
+        animate();
+      }
+    }
+
+    // Initialize UI & 3D World
+    buildSlidePills();
+    goToSlide(0);
+    initThreeScene();
+  </script>
+</body>
+</html>
