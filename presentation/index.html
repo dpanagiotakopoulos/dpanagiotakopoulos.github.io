@@ -148,9 +148,9 @@ const SLIDES = [
 { id:'01', time:[0,35], title:'Title',
   notes:`Good afternoon. I'm Dimitrios Panagiotakopoulos, from the University of West Attica in Athens.
 
-The metaverse is moving beyond sight and sound. Its next step is to digitise the chemical senses, and smell first. This is the field of digital olfaction: sensors that recognise odours, and devices that release them. And AI is entering it. It can now decide what we smell, when, and how strongly.
+The metaverse is becoming deeply multisensory. Beyond sight and sound, research is now digitising the chemical senses. My work focuses on digital olfaction: sensors that recognise odours, and devices that deliver scents. Artificial intelligence now connects the two. It can decide what we smell, when, and how intensely.
 
-Nobody can see a smell. So my question is: how do we govern a decision you cannot see?`,
+Yet a scent cannot be seen. So my question is: how do we govern an AI decision that we cannot see?`,
   html:`<div style="margin:auto 0;display:flex;flex-direction:column;gap:2.4vh">
     <div class="tag">UNESCO × ENS-PSL · Panel A1 · 10 December 2026</div>
     <h1>Invisible<br>by Design</h1>
@@ -168,11 +168,11 @@ Nobody can see a smell. So my question is: how do we govern a decision you canno
     </div><div class="small" style="opacity:.75;margin-top:1.2vh">Presentation designed and built with AI assistance (Claude, Anthropic) under the author's direction. Research, data, arguments and editorial decisions are the author's own.</div></div>`},
 
 { id:'02', time:[35,65], title:'Calm-channel paradox',
-  notes:`Smell is valued in design because it is calm: peripheral, emotional, unobtrusive. That is exactly the hazard.
+  notes:`Smell is a calm sense. It fits what Weiser and Brown called calm technology: it works at the periphery of our attention, often unconsciously, and it acts directly on our emotions and mood.
 
-The calmer the channel, the weaker your awareness that an automated decision is being made. I call this the calm-channel paradox.
+That is why designers value it, and that is why it is hard to govern. The calmer the channel, the less we notice that an automated decision has been made for us. I call this the calm-channel paradox.
 
-And unlike an image or a sound, a released scent cannot be recalled. So oversight has to come before the emission, not after.`,
+And once a scent is released, it cannot be recalled. So oversight must come before the emission, not after.`,
   html:`<div class="tag">01 · The calm-channel paradox</div>
   <h2>The calmer the channel, the less you notice the decision</h2>
   <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.8vw;align-items:stretch;margin-top:1vh">
@@ -186,11 +186,11 @@ And unlike an image or a sound, a released scent cannot be recalled. So oversigh
   <div class="src mono">Weiser and Brown (1996); Kaye (2004); Susser, Roessler and Nissenbaum (2019)</div>`},
 
 { id:'03', time:[65,100], title:'Personalisation paradox',
-  notes:`What do people want? We asked ninety-eight prospective users.
+  notes:`What do users expect? We surveyed ninety-eight participants and ran focus groups.
 
-Eighty-seven percent want to adjust intensity themselves. Fifty-eight percent like emotion-based adjustment as a feature. But only forty-one percent would trust an automatic system, and only twelve percent would make it the default.
+Eighty-seven percent want to adjust intensity themselves. Fifty-eight percent want the system to adapt to their emotions. But only forty-one percent would trust automatic intensity, and just twelve percent would make it the default.
 
-People want affective AI, but only on terms they can see and reverse.`,
+This is the personalisation paradox: people welcome affective AI, but only on terms they can see and reverse.`,
   html:`<div class="tag">02 · Evidence · n = 98</div>
   <h2>People want affective AI only on terms they can see and reverse</h2>
   <div style="display:flex;flex-direction:column;gap:2.3vh;margin-top:.5vh">
@@ -202,11 +202,11 @@ People want affective AI, but only on terms they can see and reverse.`,
   <div class="src mono">Questionnaire and focus groups, Greece; anticipated expectations, not deployed devices (Panagiotakopoulos, 2026a)</div>`},
 
 { id:'04', time:[100,145], title:'Three legal gaps',
-  notes:`Does the law cover this? Partly.
+  notes:`Does the law answer this? Only in part.
 
-The GDPR protects biometric data as a special category only when it identifies you. The AI Act bans emotion recognition only at work and in education; elsewhere it asks for disclosure, not consent, and the high-risk rules arrive only in December 2027.
+The GDPR treats biometric data as special only when they identify a person. The AI Act bans emotion recognition only at work and in education; elsewhere, it asks for disclosure, not consent.
 
-So three gaps remain: mood inferred from behaviour rather than biometrics, scent modulation below the harm threshold, and no control at the moment of exposure.`,
+So three gaps remain. Mood can be inferred from in-world behaviour, which is not biometric. Scent can steer us below the harm threshold of Article 5. And nothing governs the moment of exposure.`,
   html:`<div class="tag">03 · Law</div>
   <h2>The law covers the inference, not the moment of exposure</h2>
   <div class="grid g2">
@@ -223,9 +223,9 @@ So three gaps remain: mood inferred from behaviour rather than biometrics, scent
   <div class="src mono">European Union (2016; 2024); Regulation (EU) 2026/1744 (Digital Omnibus); European Commission (2025). Scent as a "subliminal technique" is an argument, not settled law.</div>`},
 
 { id:'05', time:[145,195], title:'Our proposal: authority (demo)',
-  notes:`This is our answer. We treat a scent as a spatial object, and we add a new dimension: authority.
+  notes:`Our answer starts at the design level. In our framework, a scent is not a timeline event but a spatial object, with a chemical identity, a geometry and dynamics. We add a fourth dimension: authority.
 
-[Press TRIGGER] When the AI triggers an emission, this card shows who triggered it, why, under which consent, and which model.
+[Press TRIGGER] When the AI triggers an emission, this record shows who triggered it, why, under which consent, and through which model.
 
 [Press STOP] And one gesture stops it.`,
   html:`<div class="tag">04 · Our proposal · live demo</div>
@@ -255,9 +255,9 @@ So three gaps remain: mood inferred from behaviour rather than biometrics, scent
   <div class="src mono">Spatial Scent Object, dimensions 1–3: Panagiotakopoulos (2026a). Authority record: this paper. Demo values are illustrative.</div>`},
 
 { id:'06', time:[195,235], title:'Spatial consent-in-the-loop',
-  notes:`We call this spatial consent-in-the-loop. Every AI-triggered scent is bounded: a ceiling and a time limit. Legible: a trail and an authority card. And exitable: one gesture stops it, and consent can be revoked at any time.
+  notes:`We call this spatial consent-in-the-loop. Every AI-triggered scent must be bounded, with a maximum intensity and duration; legible, with a visible trail and an authority card; and exitable, so that one gesture stops it and consent can be withdrawn at any time.
 
-These limits sit below the model: the AI adapts inside the envelope, but cannot rewrite it.`,
+Crucially, these limits sit below the model, in the control layer. The AI adapts within them, but cannot rewrite them.`,
   html:`<div class="tag">05 · Proposal</div>
   <h2>Spatial consent-in-the-loop: limits below the model</h2>
   <div style="display:grid;grid-template-columns:1fr auto 1.4fr auto 1fr;gap:.8vw;align-items:center">
@@ -274,13 +274,13 @@ These limits sit below the model: the AI adapts inside the envelope, but cannot 
   <div class="src mono">UNESCO (2021; 2025); Velasco and Obrist (2021); Panagiotakopoulos (2026a)</div>`},
 
 { id:'07', time:[235,300], title:'What we propose',
-  notes:`So what do we propose?
+  notes:`Our proposals work at two levels.
 
-In the interface: cultural odour mapping. Smell means different things in different cultures, so AI that chooses scents must be trained on culturally diverse data, and warn on sacred or sensitive scents. Visual scent profiles, so people with anosmia can follow what is happening. And shared olfactory glyphs instead of ambiguous icons.
+In design: because smell carries different meanings across cultures, AI that selects scents must be trained on culturally diverse data. Visual scent profiles can include people with anosmia, and shared olfactory glyphs can make every emission readable.
 
-In policy: treat affect inferred from sensory responses as sensitive data, whether or not it identifies anyone. A shared visual language through standards bodies. And a module for sensory channels in UNESCO's Ethical Impact Assessment.
+In policy: inferred affect should count as sensitive data, whether or not it identifies anyone. Standards bodies should define a shared visual language for olfactory interaction. And UNESCO's Ethical Impact Assessment could add a module for sensory channels.
 
-I leave you with one question: who is liable when the smell is invisible? Thank you.`,
+I'll close with one question: who is liable when the smell is invisible? Thank you.`,
   html:`<div class="tag">06 · What we propose</div>
   <h2>From principles to things you can build and test</h2>
   <div class="k" style="margin:0;color:var(--teal)">In the interface</div>
