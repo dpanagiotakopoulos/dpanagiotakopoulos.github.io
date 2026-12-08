@@ -105,7 +105,7 @@ kbd{font-family:'JetBrains Mono',monospace;background:#293848;border:1px solid v
 <aside id="notes"><div class="tag" id="notesHead"></div><p id="notesText" style="margin-top:.6em;white-space:pre-line"></p></aside>
 <div id="help"><div class="box">
   <div class="t">Keyboard</div>
-  <kbd>→</kbd> / <kbd>Space</kbd> next · <kbd>←</kbd> previous · <kbd>1</kbd>–<kbd>7</kbd> jump<br>
+  <kbd>→</kbd> / <kbd>Space</kbd> next · <kbd>←</kbd> previous · <kbd>1</kbd>–<kbd>6</kbd> jump<br>
   <kbd>P</kbd> presenter window (notes, timer, next slide; put it on your laptop screen, project this window)<br>
   <kbd>N</kbd> notes on this screen · <kbd>T</kbd> timer · <kbd>W</kbd> wide slide · <kbd>F</kbd> fullscreen<br>
   <kbd>E</kbd> trigger the AI emission (slide 5) · <kbd>S</kbd> stop it<br>
@@ -145,7 +145,7 @@ const IC = {
 };
 const ic = (n, c = 'currentColor', s = '4.4vh') => `<svg viewBox="0 0 24 24" style="width:${s};height:${s};min-width:28px;min-height:28px;flex:none" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 const SLIDES = [
-{ id:'01', time:[0,35], title:'Title',
+{ id:'01', time:[0,30], title:'Title',
   notes:`Good afternoon. I'm Dimitrios Panagiotakopoulos, from the University of West Attica in Athens.
 
 The metaverse is becoming deeply multisensory. Beyond sight and sound, research is now digitising the chemical senses. My work focuses on digital olfaction: sensors that recognise odours, and devices that deliver scents. Artificial intelligence now connects the two. It can decide what we smell, when, and how intensely.
@@ -167,41 +167,32 @@ Yet a scent cannot be seen. So my question is: how do we govern an AI decision t
       <div class="chip mono" style="background:rgba(212,225,55,.12);color:var(--lime);border:1px solid rgba(212,225,55,.4)">dpanagiotakopoulos@uniwa.gr</div>
     </div><div class="small" style="opacity:.75;margin-top:1.2vh">Presentation designed and built with AI assistance (Claude, Anthropic) under the author's direction. Research, data, arguments and editorial decisions are the author's own.</div></div>`},
 
-{ id:'02', time:[35,65], title:'Calm-channel paradox',
+{ id:'02', time:[30,80], title:'Calm-channel paradox and evidence',
   notes:`Smell is a calm sense. It fits what Weiser and Brown called calm technology: it works at the periphery of our attention, often unconsciously, and it acts directly on our emotions and mood.
 
-That is why designers value it, and that is why it is hard to govern. The calmer the channel, the less we notice that an automated decision has been made for us. I call this the calm-channel paradox.
+That is why designers value it, and that is why it is hard to govern. The calmer the channel, the less we notice that an automated decision has been made for us. I call this the calm-channel paradox. And once a scent is released, it cannot be recalled.
 
-And once a scent is released, it cannot be recalled. So oversight must come before the emission, not after.`,
+Our participants feel this tension. Of ninety-eight people, eighty-seven percent want to control intensity themselves, but only twelve percent would let the AI decide by default.`,
   html:`<div class="tag">01 · The calm-channel paradox</div>
   <h2>The calmer the channel, the less you notice the decision</h2>
-  <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.8vw;align-items:stretch;margin-top:1vh">
-    <div class="box" style="display:flex;flex-direction:column;gap:1vh">${ic('chip','var(--rose)')}<div class="k" style="color:var(--rose)">AI model</div><div class="t">Infers your state and decides</div><p class="small" style="color:var(--tx)">what you smell, when, how strongly</p></div>
+  <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.8vw;align-items:stretch">
+    <div class="box" style="display:flex;gap:.8vw;align-items:center;padding:1.4vh 1vw">${ic('chip','var(--rose)')}<div><div class="k" style="color:var(--rose);margin:0">AI model</div><div class="small" style="color:var(--tx)">infers your state and decides</div></div></div>
     <div class="arrow">→</div>
-    <div class="box hl" style="display:flex;flex-direction:column;gap:1vh">${ic('shield','var(--lime)')}<div class="k" style="color:var(--lime)">Oversight</div><div class="t">Must act here</div><p class="small" style="color:var(--tx)">before the emission, between model and device</p></div>
+    <div class="box hl" style="display:flex;gap:.8vw;align-items:center;padding:1.4vh 1vw">${ic('shield','var(--lime)')}<div><div class="k" style="color:var(--lime);margin:0">Oversight</div><div class="small" style="color:var(--tx)">must act before emission</div></div></div>
     <div class="arrow">→</div>
-    <div class="box" style="display:flex;flex-direction:column;gap:1vh;border:2px dashed var(--mu);background:transparent">${ic('diffuser','var(--mu)')}<div class="k">Device</div><div class="t">Releases scent</div><p class="small" style="color:var(--tx)"><b>No recall</b>: a released scent cannot be taken back</p></div>
+    <div class="box" style="display:flex;gap:.8vw;align-items:center;padding:1.4vh 1vw;border:2px dashed var(--mu);background:transparent">${ic('diffuser','var(--mu)')}<div><div class="k" style="margin:0">Device</div><div class="small" style="color:var(--tx)"><b>no recall</b> once released</div></div></div>
   </div>
-  <div class="box body" style="padding:1.6vh 1.3vw">Peripheral · emotional · below attention: what designers value in smell is what makes it <b style="color:var(--lime)">hard to govern</b>.</div>
-  <div class="src mono">Weiser and Brown (1996); Kaye (2004); Susser, Roessler and Nissenbaum (2019)</div>`},
-
-{ id:'03', time:[65,100], title:'Personalisation paradox',
-  notes:`What do users expect? We surveyed ninety-eight participants and ran focus groups.
-
-Eighty-seven percent want to adjust intensity themselves. Fifty-eight percent want the system to adapt to their emotions. But only forty-one percent would trust automatic intensity, and just twelve percent would make it the default.
-
-This is the personalisation paradox: people welcome affective AI, but only on terms they can see and reverse.`,
-  html:`<div class="tag">02 · Evidence · n = 98</div>
-  <h2>People want affective AI only on terms they can see and reverse</h2>
-  <div style="display:flex;flex-direction:column;gap:2.3vh;margin-top:.5vh">
-    ${[[87,'want to adjust intensity or duration themselves','var(--lime)'],[58,'chose emotion-based automatic adjustment as a desired feature','var(--cyan)'],[41,'would trust an automatic system to set intensity','var(--amber)'],[12,'would choose fully automatic intensity as the default','var(--rose)']].map(r=>`
-      <div class="stat"><div class="num" style="color:${r[2]}">${r[0]}%</div>
-      <div><div class="body">${r[1]}</div><div class="bar"><div style="width:${r[0]}%;background:${r[2]}"></div></div></div></div>`).join('')}
+  <div class="k" style="margin:0;color:var(--cyan)">What users want · n = 98</div>
+  <div class="grid g4" style="gap:.8vw">
+    <div class="box" style="padding:1.4vh 1vw"><div style="font-weight:800;font-size:clamp(28px,3.4vw,64px);line-height:1;color:var(--lime)">87%</div><div class="small" style="color:var(--tx);margin-top:.6vh">want to adjust intensity themselves</div></div>
+    <div class="box" style="padding:1.4vh 1vw"><div style="font-weight:800;font-size:clamp(28px,3.4vw,64px);line-height:1;color:var(--cyan)">58%</div><div class="small" style="color:var(--tx);margin-top:.6vh">want emotion-based adaptation as a feature</div></div>
+    <div class="box" style="padding:1.4vh 1vw"><div style="font-weight:800;font-size:clamp(28px,3.4vw,64px);line-height:1;color:#f5c542">41%</div><div class="small" style="color:var(--tx);margin-top:.6vh">would trust automatic intensity</div></div>
+    <div class="box" style="padding:1.4vh 1vw"><div style="font-weight:800;font-size:clamp(28px,3.4vw,64px);line-height:1;color:var(--rose)">12%</div><div class="small" style="color:var(--tx);margin-top:.6vh">would make it the default</div></div>
   </div>
-  <div class="box body" style="padding:1.6vh 1.3vw">Wanting a feature ≠ trusting it ≠ letting it be in charge. <b style="color:var(--lime)">The personalisation paradox.</b></div>
-  <div class="src mono">Questionnaire and focus groups, Greece; anticipated expectations, not deployed devices (Panagiotakopoulos, 2026a)</div>`},
+  <div class="box body" style="padding:1.4vh 1.2vw">Wanting a feature ≠ trusting it ≠ letting it be in charge: <b style="color:var(--lime)">the personalisation paradox</b>.</div>
+  <div class="src mono">Weiser and Brown (1996); Kaye (2004); Susser, Roessler and Nissenbaum (2019); questionnaire and focus groups, Greece (Panagiotakopoulos, 2026a)</div>`},
 
-{ id:'04', time:[100,145], title:'Three legal gaps',
+{ id:'03', time:[80,125], title:'Three legal gaps',
   notes:`European law covers part of this, but three gaps remain.
 
 First, behaviour, not body. AI can read our mood from how we move and where we look in a virtual world. That is not biometric data, so the biometric rules may not apply.
@@ -209,7 +200,7 @@ First, behaviour, not body. AI can read our mood from how we move and where we l
 Second, nudge, not harm. The AI Act bans manipulation only when it causes significant harm. A scent that gently steers us, to stay longer or to buy, stays below that line.
 
 Third, notice, not control. We are informed, but nothing lets us stop a scent at the moment it reaches us.`,
-  html:`<div class="tag">03 · Law</div>
+  html:`<div class="tag">02 · Law</div>
   <h2>The law covers the inference, not the moment of exposure</h2>
   <div class="grid g2">
     <div class="box" style="display:flex;gap:1vw;align-items:flex-start">${ic('finger','var(--cyan)','5vh')}<div><div class="k" style="color:var(--cyan)">GDPR</div><p class="body">Biometric data are a special category only if they <b>identify</b> a person (Art. 4(14), 9).</p></div></div>
@@ -224,13 +215,13 @@ Third, notice, not control. We are informed, but nothing lets us stop a scent at
     </div></div>
   <div class="src mono">European Union (2016; 2024); Regulation (EU) 2026/1744 (Digital Omnibus); European Commission (2025). Scent as a "subliminal technique" is an argument, not settled law.</div>`},
 
-{ id:'05', time:[145,195], title:'Our proposal: authority (demo)',
+{ id:'04', time:[125,185], title:'Our proposal: authority (demo)',
   notes:`Our answer starts at the design level. In our framework, a scent is not a timeline event but a spatial object, with a chemical identity, a geometry and dynamics. We add a fourth dimension: authority.
 
 [Press TRIGGER] When the AI triggers an emission, this record shows who triggered it, why, under which consent, and through which model.
 
 [Press STOP] And one gesture stops it.`,
-  html:`<div class="tag">04 · Our proposal · live demo</div>
+  html:`<div class="tag">03 · Our proposal · live demo</div>
   <h2>A scent should carry its own authority</h2>
   <div class="grid" style="grid-template-columns:1fr 1.25fr;align-items:start">
     <div style="display:flex;flex-direction:column;gap:1.3vh">
@@ -256,40 +247,19 @@ Third, notice, not control. We are informed, but nothing lets us stop a scent at
   </div>
   <div class="src mono">Spatial Scent Object, dimensions 1–3: Panagiotakopoulos (2026a). Authority record: this paper. Demo values are illustrative.</div>`},
 
-{ id:'06', time:[195,235], title:'Spatial consent-in-the-loop',
-  notes:`We call this spatial consent-in-the-loop. Every AI-triggered scent must be bounded, with a maximum intensity and duration; legible, with a visible trail and an authority card; and exitable, so that one gesture stops it and consent can be withdrawn at any time.
+{ id:'05', time:[185,270], title:'What we propose',
+  notes:`So what do we propose?
 
-Crucially, these limits sit below the model, in the control layer. The AI adapts within them, but cannot rewrite them.`,
-  html:`<div class="tag">05 · Proposal</div>
-  <h2>Spatial consent-in-the-loop: limits below the model</h2>
-  <div style="display:grid;grid-template-columns:1fr auto 1.4fr auto 1fr;gap:.8vw;align-items:center">
-    <div class="box" style="text-align:center"><div class="t" style="margin:0">AI model</div><div class="small">proposes</div></div><div class="arrow">→</div>
-    <div class="box" style="text-align:center;background:rgba(45,212,191,.16);border:2px solid var(--teal)"><div class="t" style="margin:0;color:var(--teal)">Scent Control API</div><div class="small" style="color:var(--tx)">enforces the envelope · logs authority</div></div><div class="arrow">→</div>
-    <div class="box" style="text-align:center"><div class="t" style="margin:0">Device</div><div class="small">firmware hard limits</div></div>
-  </div>
-  <div class="grid g3">
-    <div class="box" style="display:flex;flex-direction:column;gap:.8vh">${ic('gauge','var(--teal)','5vh')}<div class="t" style="color:var(--teal)">Bounded</div><p class="small" style="color:var(--tx)">Ceiling, max duration, minimum interval, fixed in advance</p></div>
-    <div class="box" style="display:flex;flex-direction:column;gap:.8vh">${ic('trail','var(--teal)','5vh')}<div class="t" style="color:var(--teal)">Legible</div><p class="small" style="color:var(--tx)">Scent trail and authority card for every AI emission</p></div>
-    <div class="box" style="display:flex;flex-direction:column;gap:.8vh">${ic('stop','var(--teal)','5vh')}<div class="t" style="color:var(--teal)">Exitable</div><p class="small" style="color:var(--tx)">One-gesture stop; consent revocable at any time</p></div>
-  </div>
-  <div class="box hl body" style="display:flex;gap:1vw;align-items:center">${ic('shield','var(--lime)','4.4vh')}<span>The AI adapts <b>inside</b> the envelope. It <b>cannot rewrite</b> it.</span></div>
-  <div class="src mono">UNESCO (2021; 2025); Velasco and Obrist (2021); Panagiotakopoulos (2026a)</div>`},
+In design, first: spatial consent-in-the-loop. Every AI-triggered scent must be bounded, legible and exitable, and these limits sit below the model, so the AI adapts within them but cannot rewrite them. Second, because smell carries different meanings across cultures, AI that selects scents must be trained on culturally diverse data. Third, visual profiles and shared glyphs, so that everyone, including people with anosmia, can read what is happening.
 
-{ id:'07', time:[235,300], title:'What we propose',
-  notes:`Our proposals work at two levels.
-
-In design: because smell carries different meanings across cultures, AI that selects scents must be trained on culturally diverse data. Visual scent profiles can include people with anosmia, and shared olfactory glyphs can make every emission readable.
-
-In policy: inferred affect should count as sensitive data, whether or not it identifies anyone. Standards bodies should define a shared visual language for olfactory interaction. And UNESCO's Ethical Impact Assessment could add a module for sensory channels.
-
-I'll close with one question: who is liable when the smell is invisible? Thank you.`,
-  html:`<div class="tag">06 · What we propose</div>
+In policy: inferred affect should count as sensitive data, whether or not it identifies anyone. Standards bodies should define a shared visual language for olfactory interaction. And UNESCO's Ethical Impact Assessment could add a module for sensory channels.`,
+  html:`<div class="tag">04 · What we propose</div>
   <h2>From principles to things you can build and test</h2>
-  <div class="k" style="margin:0;color:var(--teal)">In the interface</div>
+  <div class="k" style="margin:0;color:var(--teal)">In design</div>
   <div class="grid g3" style="gap:1vw">
+    <div class="box" style="display:flex;gap:.9vw;align-items:flex-start;padding:1.7vh 1vw">${ic('shield','var(--teal)','4.6vh')}<div><div style="font-weight:800;font-size:var(--fs-body);color:var(--teal)">Consent-in-the-loop</div><div class="small" style="color:var(--tx)">Bounded · legible · exitable. Limits sit below the model: the AI adapts within them, but cannot rewrite them</div></div></div>
     <div class="box" style="display:flex;gap:.9vw;align-items:flex-start;padding:1.7vh 1vw">${ic('globe','var(--teal)','4.6vh')}<div><div style="font-weight:800;font-size:var(--fs-body);color:var(--teal)">Cultural odour mapping</div><div class="small" style="color:var(--tx)">AI trained on culturally diverse data; warnings for sacred or sensitive scents</div></div></div>
-    <div class="box" style="display:flex;gap:.9vw;align-items:flex-start;padding:1.7vh 1vw">${ic('radar','var(--teal)','4.6vh')}<div><div style="font-weight:800;font-size:var(--fs-body);color:var(--teal)">Visual scent profiles</div><div class="small" style="color:var(--tx)">Sweet, woody, spicy axes, so people with anosmia can follow</div></div></div>
-    <div class="box" style="display:flex;gap:.9vw;align-items:flex-start;padding:1.7vh 1vw">${ic('glyph','var(--teal)','4.6vh')}<div><div style="font-weight:800;font-size:var(--fs-body);color:var(--teal)">Olfactory glyphs</div><div class="small" style="color:var(--tx)">A standard set of symbols instead of ambiguous icons</div></div></div>
+    <div class="box" style="display:flex;gap:.9vw;align-items:flex-start;padding:1.7vh 1vw">${ic('glyph','var(--teal)','4.6vh')}<div><div style="font-weight:800;font-size:var(--fs-body);color:var(--teal)">Readable for everyone</div><div class="small" style="color:var(--tx)">Visual scent profiles for people with anosmia, and shared olfactory glyphs</div></div></div>
   </div>
   <div class="k" style="margin:0;color:var(--lime)">In policy</div>
   <div class="grid g3" style="gap:1vw">
@@ -297,10 +267,20 @@ I'll close with one question: who is liable when the smell is invisible? Thank y
     <div class="box" style="display:flex;gap:.9vw;align-items:flex-start;padding:1.7vh 1vw">${ic('ruler','var(--lime)','4.6vh')}<div><div style="font-weight:800;font-size:var(--fs-body);color:var(--lime)">Shared visual language</div><div class="small" style="color:var(--tx)">Standards bodies define olfactory signs and authority displays</div></div></div>
     <div class="box" style="display:flex;gap:.9vw;align-items:flex-start;padding:1.7vh 1vw">${ic('clip','var(--lime)','4.6vh')}<div><div style="font-weight:800;font-size:var(--fs-body);color:var(--lime)">UNESCO EIA module</div><div class="small" style="color:var(--tx)">A module for sensory channels in the Ethical Impact Assessment</div></div></div>
   </div>
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:2vw;border-top:1px solid var(--line);padding-top:1.6vh;margin-top:auto">
-    <div style="font-weight:800;font-size:clamp(22px,2vw,42px);line-height:1.15">Who is liable when the smell is invisible?</div>
-    <div class="small" style="text-align:right">Thank you<br><span class="mono" style="color:var(--lime)">dpanagiotakopoulos@uniwa.gr</span></div>
-  </div>`},
+  <div class="src mono">UNESCO (2021; 2025); Velasco and Obrist (2021); Classen, Howes and Synnott (1994); Majid and Burenhult (2014); Panagiotakopoulos (2026a)</div>`},
+
+{ id:'06', time:[270,300], title:'Closing question', notes:`I'll close with one question for our discussion: who is liable when the smell is invisible?
+
+Thank you.`, html:`<div class="tag">05 · For discussion</div>
+  <div style="margin:auto 0;display:flex;flex-direction:column;gap:3vh">
+    <div style="font-weight:800;font-size:clamp(40px,5vw,104px);line-height:1.02;letter-spacing:-.02em">Who is liable when the smell is <span style="color:var(--lime)">invisible</span>?</div>
+    <div class="lead" style="max-width:none">Oversight must act <b>before</b> the emission, and <b>below</b> the model.</div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:2vw;border-top:1px solid var(--line);padding-top:2vh">
+    <div><div style="font-weight:800;font-size:clamp(26px,2.4vw,52px)">Thank you</div><div class="small">Dimitrios Panagiotakopoulos · University of West Attica</div></div>
+    <div class="mono" style="color:var(--lime);font-size:clamp(14px,1.1vw,22px)">dpanagiotakopoulos@uniwa.gr</div>
+  </div>
+  <div class="small" style="opacity:.75">Presentation designed and built with AI assistance (Claude, Anthropic) under the author&#39;s direction. Research, data, arguments and editorial decisions are the author&#39;s own.</div>`},
 
 { id:'R', time:[300,300], title:'References (backup)',
   notes:`Backup slide. Show only if asked.`,
@@ -409,7 +389,7 @@ function resetP(i, pos, initial) {
   scent.vel[i] = [Math.sin(b) * Math.cos(a) * .012 + .004, Math.cos(b) * .008 + .006, Math.sin(b) * Math.sin(a) * .012];
   scent.life[i] = Math.random();
 }
-const slideCam = ['wide', 'layers', 'wide', 'law', 'scent', 'cage', 'wide', 'wide'];
+const slideCam = ['wide', 'layers', 'law', 'scent', 'cage', 'wide', 'wide'];
 let curCam = 'wide', orbit = { x: 0, y: 0 }, drag = null;
 if (has3D) {
   renderer.domElement.addEventListener('pointerdown', e => drag = { x: e.clientX, y: e.clientY });
@@ -423,7 +403,7 @@ if (has3D) {
     tmpP.set(c.p[0] + Math.sin(orbit.x) * 3, c.p[1] + orbit.y * 2, c.p[2] + (Math.cos(orbit.x) - 1) * 3);
     camera.position.lerp(tmpP, .06); tmpT.set(...c.t); lookT.lerp(tmpT, .06); camera.lookAt(lookT);
     // scent object animation
-    const target = emitting ? 1 : (currentSlide == 4 ? .15 : .35);
+    const target = emitting ? 1 : (currentSlide == 3 ? .15 : .35);
     emitLevel += (target - emitLevel) * .05;
     scent.glow.scale.setScalar(1 + Math.sin(t * 2) * .06 + emitLevel * .6);
     scent.shell.rotation.y = t * .1; scent.shell.material.opacity = .1 + emitLevel * .2;
@@ -434,7 +414,7 @@ if (has3D) {
       if (scent.life[i] > 1) { if (emitLevel > .2 || Math.random() < .4) resetP(i, p, false); else scent.life[i] = 0; }
     }
     scent.geo.attributes.position.needsUpdate = true; scent.pts.material.opacity = .25 + emitLevel * .7;
-    cage.material.opacity += ((currentSlide == 5 ? .9 : 0) - cage.material.opacity) * .05; cage.rotation.y = t * .15;
+    cage.material.opacity += ((currentSlide == 4 ? .9 : 0) - cage.material.opacity) * .05; cage.rotation.y = t * .15;
     layersGrp.userData.gate.rotation.z = t * .6;
     layersGrp.visible = currentSlide == 1; typesGrp.visible = false; scent.group.visible = true;
     typesGrp.children.forEach((g, i) => { g.userData.s.position.y = 1.4 + Math.sin(t * 1.4 + i) * .12; });
@@ -446,7 +426,7 @@ if (has3D) {
 /* ---------------- demo ---------------- */
 let cdTimer = null, cdLeft = 30;
 function emitStart() {
-  if (currentSlide !== 4) return;
+  if (currentSlide !== 3) return;
   emitting = true; cdLeft = 30;
   document.getElementById('authority').classList.add('on');
   document.getElementById('mtr').style.width = '40%';
@@ -540,7 +520,7 @@ function updatePresenter() {
   if (!pw || pw.closed) return;
   const d = pw.document, s = SLIDES[currentSlide], nx = SLIDES[currentSlide + 1];
   const g = id => d.getElementById(id); if (!g('ph')) return;
-  g('ph').textContent = `Slide ${s.id} of 07 · ${s.title}`;
+  g('ph').textContent = `Slide ${s.id} of 06 · ${s.title}`;
   g('ps').textContent = `Planned ${fmt(s.time[0])}–${fmt(s.time[1])} · elapsed ${fmt(elapsed)}`;
   g('pn').textContent = s.notes;
   g('pnext').textContent = nx ? 'Next: ' + nx.title : 'End';
