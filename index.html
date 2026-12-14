@@ -171,6 +171,17 @@
         .mono { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; }
 
 
+        .news-banner {
+            display: flex; align-items: center; gap: 18px; padding: 16px 22px; margin-bottom: 30px;
+            background: var(--accent-glow); border: 1px solid var(--accent); border-radius: 16px;
+            color: var(--fg); transition: all 0.3s;
+        }
+        .news-banner:hover { background: var(--glass-hover); color: var(--fg); transform: translateY(-2px); box-shadow: 0 8px 20px var(--accent-glow); }
+        .news-tag { font-size: 0.7rem; font-weight: bold; color: var(--accent); white-space: nowrap; }
+        .news-text { flex: 1; font-size: 0.95rem; line-height: 1.5; }
+        .news-arrow { font-size: 1.3rem; color: var(--accent); transition: transform 0.3s; }
+        .news-banner:hover .news-arrow { transform: translateX(4px); }
+
         .about-grid { display: flex; gap: 40px; margin-bottom: 40px; align-items: flex-start; }
         .profile-img-container { width: 280px; flex-shrink: 0; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
         .profile-img { width: 100%; height: auto; display: block; filter: grayscale(100%); transition: filter 0.4s; }
@@ -322,6 +333,9 @@
         @media (max-width: 600px) {
             .glass-main { padding: 15px; }
             .section-label { font-size: 1.5rem; margin-bottom: 20px; margin-top: 30px; }
+            .news-banner { flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px; margin-bottom: 20px; }
+            .news-text { font-size: 0.85rem; }
+            .news-arrow { display: none; }
             .about-grid { display: flex; flex-direction: column; gap: 15px; }
             .profile-img-container { width: 100%; height: 250px; order: -1; border-radius: 16px; }
             .phd-hero { grid-template-columns: 1fr; border-radius: 16px; }
@@ -422,6 +436,11 @@
 
             <section id="about" class="reveal scroll-section">
                 <span class="section-label mono" id="lbl-1">01 // PROFILE</span>
+                <a href="#talks" class="news-banner">
+                    <span class="news-tag mono" id="news-tag">● LATEST // 10 DEC 2026</span>
+                    <span class="news-text" id="news-text">Presented at <strong>UNESCO Headquarters, Paris</strong>: <em>Advancing Research on the Ethics of AI: A Dialogue between UNESCO and Emerging Scholars</em> (Panel A1, AI Governance track).</span>
+                    <span class="news-arrow">→</span>
+                </a>
                 <div class="about-grid">
                     <div class="profile-img-container">
                         <img src="profile.jpg" alt="Dr. Dimitris Panagiotakopoulos" class="profile-img">
@@ -901,6 +920,14 @@
                     <div class="list-row pub-item">
                         <div class="list-col-left">2026</div>
                         <div class="list-col-right">
+                            <span class="list-title">Invisible by Design: Ethical Governance of AI-Mediated Digital Olfaction and the Limits of Consent in Immersive Environments</span>
+                            <span class="list-meta">Panagiotakopoulos, Dimitrios <span class="pub-venue">In Advancing Research on the Ethics of AI: A Dialogue between UNESCO and Emerging Scholars in the Field, UNESCO Headquarters, Paris, 10 December 2026.</span> [UNESCO / ENS-PSL] <em>(Proceedings forthcoming)</em> <a href="https://www.unesco.org/en/articles/advancing-research-ethics-ai-dialogue-between-unesco-and-emerging-scholars-field" target="_blank" class="pub-link">[EVENT ↗]</a></span>
+                        </div>
+                    </div>
+
+                    <div class="list-row pub-item">
+                        <div class="list-col-left">2026</div>
+                        <div class="list-col-right">
                             <span class="list-title">Bee Multiscent: AI-Powered Scent Technology and Personalized Multisensory Experiences in Tourism</span>
                             <span class="list-meta">Kipkosgei, Bitok; Panagiotakopoulos, Dimitios; Kibet, Biran; Zachariah, Nkurumwa Isaac [Kenya EXPO]</span>
                         </div>
@@ -1130,7 +1157,17 @@
             </section>
 
             <section id="talks" class="reveal scroll-section">
-                <span class="section-label mono" id="lbl-11">12 // INVITED TALKS</span>
+                <span class="section-label mono" id="lbl-11">12 // INVITED TALKS & PRESENTATIONS</span>
+                <div class="list-row">
+                    <div class="list-col-left">2026</div>
+                    <div class="list-col-right">
+                        <span class="list-title">Invisible by Design: Ethical Governance of AI-Mediated Digital Olfaction and the Limits of Consent in Immersive Environments</span>
+                        <span class="list-meta">
+                            <span id="tlk-0-d"><em>Advancing Research on the Ethics of AI: A Dialogue between UNESCO and Emerging Scholars in the Field</em>. UNESCO Headquarters, Paris, 10 December 2026. Parallel Track A (AI Governance), Panel A1: Institutional Accountability, Human Oversight and Digital Rights. Co-organized by UNESCO and the AI &amp; Society Institute (ENS-PSL); paper selected through an open call for papers, with Beruniy Prize laureates and jury members as discussants.</span>
+                            <a href="https://www.unesco.org/en/articles/advancing-research-ethics-ai-dialogue-between-unesco-and-emerging-scholars-field" target="_blank" class="pub-link">[UNESCO EVENT ↗]</a>
+                        </span>
+                    </div>
+                </div>
                 <div class="list-row">
                     <div class="list-col-left">2024</div>
                     <div class="list-col-right">
@@ -1384,7 +1421,10 @@
             "act-1-t": "Editorial Board Member",
             "act-2-t": "Peer Reviewer", "act-2-d": "Cumulus Athens 2026 Conference. Evaluation and comments on submitted articles.",
             "act-3-t": "Publication Editor", "act-3-d": "<em>Proceedings of the 6th Scientific Conference: Intelligent Packaging.</em> ISBN: 978-618-5690-02-1.",
-            "lbl-11": "12 // INVITED TALKS",
+            "lbl-11": "12 // INVITED TALKS & PRESENTATIONS",
+            "tlk-0-d": "<em>Advancing Research on the Ethics of AI: A Dialogue between UNESCO and Emerging Scholars in the Field</em>. UNESCO Headquarters, Paris, 10 December 2026. Parallel Track A (AI Governance), Panel A1: Institutional Accountability, Human Oversight and Digital Rights. Co-organized by UNESCO and the AI &amp; Society Institute (ENS-PSL); paper selected through an open call for papers, with Beruniy Prize laureates and jury members as discussants.",
+            "news-tag": "● LATEST // 10 DEC 2026",
+            "news-text": "Presented at <strong>UNESCO Headquarters, Paris</strong>: <em>Advancing Research on the Ethics of AI: A Dialogue between UNESCO and Emerging Scholars</em> (Panel A1, AI Governance track).",
             "tlk-1-t": "Introduction to the Metaverse Phenomenon", "tlk-1-d": "14th Primary of Corfu, Scientific Project Partner of CulturePolis.",
             "tlk-2-t": "Enhancing Experience in Intelligent Packaging",
             "tlk-3-t": "From Reality to Digital (3D Survey)",
@@ -1495,7 +1535,10 @@
             "act-1-t": "Μέλος Συντακτικής Επιτροπής",
             "act-2-t": "Peer Reviewer (Κριτής)", "act-2-d": "Συνέδριο Cumulus Athens 2026. Αξιολόγηση και σχολιασμός υποβληθέντων άρθρων.",
             "act-3-t": "Επιμελητής Έκδοσης", "act-3-d": "<em>Πρακτικά 6ου Επιστημονικού Συνεδρίου: Ευφυής Συσκευασία.</em> ISBN: 978-618-5690-02-1.",
-            "lbl-11": "12 // ΟΜΙΛΙΕΣ",
+            "lbl-11": "12 // ΟΜΙΛΙΕΣ & ΠΑΡΟΥΣΙΑΣΕΙΣ",
+            "tlk-0-d": "<em>Advancing Research on the Ethics of AI: A Dialogue between UNESCO and Emerging Scholars in the Field</em>. Έδρα της UNESCO, Παρίσι, 10 Δεκεμβρίου 2026. Παράλληλη Ενότητα A (Διακυβέρνηση της Τεχνητής Νοημοσύνης), Πάνελ A1: Θεσμική Λογοδοσία, Ανθρώπινη Εποπτεία και Ψηφιακά Δικαιώματα. Συνδιοργάνωση UNESCO και AI &amp; Society Institute (ENS-PSL). Η εργασία επιλέχθηκε μέσω ανοιχτής πρόσκλησης υποβολής εργασιών, με σχολιαστές τους βραβευθέντες και τα μέλη της κριτικής επιτροπής του Βραβείου Beruniy.",
+            "news-tag": "● ΠΡΟΣΦΑΤΑ // 10 ΔΕΚ 2026",
+            "news-text": "Παρουσίαση στην <strong>Έδρα της UNESCO στο Παρίσι</strong>: <em>Advancing Research on the Ethics of AI: A Dialogue between UNESCO and Emerging Scholars</em> (Πάνελ A1, ενότητα Διακυβέρνησης ΤΝ).",
             "tlk-1-t": "Εισαγωγή στο Φαινόμενο του Metaverse", "tlk-1-d": "14ο Δημοτικό Σχολείο Κέρκυρας, Επιστημονικός Συνεργάτης CulturePolis.",
             "tlk-2-t": "Ενίσχυση της Εμπειρίας στην Ευφυή Συσκευασία",
             "tlk-3-t": "Από την Πραγματικότητα στο Ψηφιακό (3D Survey)",
